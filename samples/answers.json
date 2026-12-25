@@ -1,0 +1,122 @@
+{
+  "spa_1.docx": [
+    {
+      "id": 1,
+      "type": "price_mismatch",
+      "expected": "$1.20 per share (term sheet)",
+      "found": "$1.25 per Share",
+      "locations": [
+        {
+          "section": "1.1",
+          "sentence": "“Purchase Price” means $1.25 per Share."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "closing_date_mismatch",
+      "expected": "On or before March 31, 2027 (term sheet)",
+      "found": "On or before April 30, 2027",
+      "locations": [
+        {
+          "section": "2.3",
+          "sentence": "The purchase and sale of the Shares (the “Closing”) shall take place remotely, by electronic exchange of documents and signatures, on a Business Day agreed by the Company and the Purchaser that is on or before April 30, 2027 (the “Outside Date”)."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "total_math_error",
+      "expected": "$12,000,000 (10,000,000 x $1.20)",
+      "found": "$11,000,000",
+      "locations": [
+        {
+          "section": "2.2",
+          "sentence": "At the Closing, the Purchaser shall pay the Company for 10,000,000 Shares at $1.20 per Share, for a total of $11,000,000 (the “Aggregate Purchase Price”)."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "undefined_term",
+      "expected": "A definition of \"Material Adverse Effect\"",
+      "found": "Used but never defined",
+      "locations": [
+        {
+          "section": "3.6",
+          "sentence": "No such proceeding, if decided against the Company, would reasonably be expected to have a Material Adverse Effect."
+        },
+        {
+          "section": "3.9",
+          "sentence": "Since the Balance Sheet Date, there has not been any Material Adverse Effect."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "inconsistent_party_term",
+      "expected": "Purchaser",
+      "found": "Investor",
+      "locations": [
+        {
+          "section": "4.3",
+          "sentence": "The Investor has had an opportunity to ask questions of the Company’s officers and to review the information it considers necessary to decide whether to purchase the Shares."
+        },
+        {
+          "section": "6.3",
+          "sentence": "The Investor shall keep all Confidential Information confidential and shall use it only to monitor its investment in the Company."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "broken_cross_reference",
+      "expected": "Section 4.5",
+      "found": "Section 4.7, which does not exist",
+      "locations": [
+        {
+          "section": "6.5",
+          "sentence": "Each certificate or book entry for the Shares may carry a legend describing the transfer restrictions in Section 4.7."
+        }
+      ]
+    }
+  ],
+  "spa_2.docx": [
+    {
+      "id": 1,
+      "type": "board_seat_mismatch",
+      "expected": "One board seat (term sheet)",
+      "found": "Two individuals",
+      "locations": [
+        {
+          "section": "6.1",
+          "sentence": "With effect from the Closing, the Company shall cause two individuals designated by the Purchaser to be elected to the Board."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "number_words_mismatch",
+      "expected": "Words and figures that agree, such as thirty (30)",
+      "found": "thirty (45)",
+      "locations": [
+        {
+          "section": "7.1(c)",
+          "sentence": "by either party, if the other party materially breaches this Agreement and does not cure the breach within thirty (45) days after receiving written notice of it."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "party_name_mismatch",
+      "expected": "Northfield Ventures Fund I, L.P.",
+      "found": "Northfield Ventures Fund II, L.P.",
+      "locations": [
+        {
+          "section": "8.2",
+          "sentence": "Notices to the Purchaser must be sent to Northfield Ventures Fund II, L.P., 200 Sample Street, Wilmington, Delaware, notices@northfield.example."
+        }
+      ]
+    }
+  ]
+}

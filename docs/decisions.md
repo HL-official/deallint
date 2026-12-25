@@ -1,0 +1,39 @@
+# Design decisions
+
+One entry per design choice: what we picked, what we rejected and why.
+
+## 1. Run the model locally
+
+- **Picked:** `qwen3:8b` through Ollama on the laptop.
+- **Rejected:** a cloud model API.
+- **Why:** deal documents are confidential, and this way they never leave the laptop.
+
+## 2. Call Ollama with plain HTTP requests
+
+- **Picked:** the `requests` library against Ollama's local API.
+- **Rejected:** a dedicated client library or an LLM framework.
+- **Why:** we only need one simple call, and it stays easy to see exactly what is sent to the model.
+
+## 3. Turn off the model's thinking mode for the setup check
+
+- **Picked:** `"think": false` in `scripts/check_ollama.py`.
+- **Rejected:** leaving `qwen3`'s thinking mode on.
+- **Why:** a one-word check doesn't need reasoning, which would only make it slower. We will decide separately for extraction in milestone 2.
+
+## 4. Use Word's automatic numbering in the sample SPAs
+
+- **Picked:** real automatic section numbers. DealLint will work them out from the file's numbering settings, and we will compare the results with the numbers Word displays.
+- **Rejected:** typing section numbers as plain text, which python-docx can read directly.
+- **Why:** many real SPAs use automatic numbering, so a tool that only reads typed numbers would miss them.
+
+## 5. One answer-key entry per error, even if it appears in several places
+
+- **Picked:** one entry that lists every sentence the error appears in.
+- **Rejected:** a separate entry for each sentence.
+- **Why:** using "Investor" twice is one mistake, so it should count once in the score.
+
+## 6. Build each sample SPA from one clean text, with errors swapped in
+
+- **Picked:** one correct contract text in `scripts/spa_text.py`. Each error is a sentence swap, and `answers.json` is written from the same swaps.
+- **Rejected:** writing each SPA and its answer key by hand.
+- **Why:** the answer key can't drift from the document, and adding more test SPAs in milestone 4 only means adding more swaps.

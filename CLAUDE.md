@@ -1,0 +1,15 @@
+# DealLint
+
+DealLint checks a stock purchase agreement (SPA) against its term sheet and flags issues inside Word. It runs on a local Ollama model (`qwen3:8b`), so documents never leave the laptop.
+
+## Roadmap
+
+1. **Foundation:** repo, Python environment, Ollama check, sample term sheet and SPAs with an answer key.
+2. **Checks:** rule checks, model extraction, Word comments.
+3. **Word add-in:** FastAPI service and a Word add-in sidebar in React/TypeScript with tracked-change fixes.
+4. **Evaluation and polish:** test set of 10 SPAs with ~30 planted errors and a score, polish, README.
+
+## Commands
+
+- Check that Ollama answers: `./venv/bin/python scripts/check_ollama.py`
+- Rebuild the sample documents: `./venv/bin/python scripts/make_samples.py`
