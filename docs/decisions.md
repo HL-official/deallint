@@ -51,3 +51,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** asking the model whether each reference is valid.
 - **Why:** a section either exists or it doesn't, so code gives the same exact answer every time.
 - **Not handled yet:** a reference to a section that exists but is the wrong one.
+
+## 9. Find undefined terms by the word in front of them
+
+- **Picked:** treat two or more capitalized words as a contract term when a word such as "a", "any" or "the" comes before them at least once. Report it if no definition in quotes exists.
+- **Rejected:** reporting every capitalized phrase that has no definition.
+- **Why:** names such as "Lantern Robotics" and "Example Way" are capitalized too, and reporting them would bury the real issues.
+- **Not handled yet:** single-word terms such as "Investor", and terms that never have such a word in front.

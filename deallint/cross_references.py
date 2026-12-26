@@ -3,6 +3,7 @@ import re
 
 from deallint.findings import Finding
 from deallint.numbering import read_numbers
+from deallint.text import paragraphs_with_sections, sentence_at
 
 NUMBER = r"\d+(?:\.\d+)*(?:\([a-z]+\)|\(\d+\))*"  # 4, 4.7, 7.1(c)
 REFERENCE = re.compile(
@@ -13,27 +14,21 @@ REFERENCE = re.compile(
 # "Section 4(a)(2) of the Securities Act" is a section of a law, not of this document.
 OTHER_DOCUMENT = re.compile(r"\s+(?:of|under)\s+the\s+(?!Agreement\b)")
 
-# A sentence ends at . ? or ! before a capital letter, but not after these abbreviations.
-SENTENCE_END = re.compile(r"(?<!\bInc)(?<!\bL\.P)(?<!\bCorp)(?<!\bLtd)(?<!\bNo)[.?!]\s+(?=[A-Z\u201c\"])")
-
 
 def check_cross_references(document):
     """Return a Finding for each reference to a section that does not exist."""
-    numbered = {p.index: p.reference for p in read_numbers(document)}
-    existing = set(numbered.values())
-    section = "Introduction"  # until the first numbered paragraph
+    existing = {p.reference for p in read_numbers(document)}
     findings = []
 
-    for index, paragraph in enumerate(document.paragraphs):
-        section = numbered.get(index, section)
-        for number, position in find_references(paragraph.text):
+    for index, section, text in paragraphs_with_sections(document):
+        for number, position in find_references(text):
             if not existing:
                 raise ValueError("No automatic section numbers found, so references cannot be checked.")
             if number not in existing:
                 findings.append(Finding(
                     type="broken_cross_reference",
                     section=section,
-                    sentence=sentence_at(paragraph.text, position),
+                    sentence=sentence_at(text, position),
                     found=f"Section {number}",
                     message=f"This refers to Section {number}, but the document has no Section {number}.",
                     paragraph=index,
@@ -50,13 +45,3 @@ def find_references(text):
         for number in re.finditer(NUMBER, match.group()):
             references.append((number.group(), match.start() + number.start()))
     return references
-
-
-def sentence_at(text, position):
-    """Return the sentence that contains this position."""
-    start = 0
-    for end in SENTENCE_END.finditer(text):
-        if end.end() > position:
-            return text[start:end.start() + 1].strip()
-        start = end.end()
-    return text[start:].strip()

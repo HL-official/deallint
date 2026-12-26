@@ -5,7 +5,8 @@ from pathlib import Path
 
 from docx import Document
 
-from deallint.cross_references import check_cross_references, find_references, sentence_at
+from deallint.cross_references import check_cross_references, find_references
+from deallint.text import sentence_at
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 ANSWERS = json.loads((SAMPLES / "answers.json").read_text(encoding="utf-8"))
