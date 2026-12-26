@@ -65,3 +65,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** asking the model which party a word refers to.
 - **Why:** agreements use only a few common party words, so a short list is faster, predictable and easy to test.
 - **Not handled yet:** party words outside the list, and sentences that name the wrong party with a defined word.
+
+## 11. Do the share math in code, with exact decimals
+
+- **Picked:** read the shares, price and total from a sentence and multiply them with Python's `Decimal`. Allow a difference smaller than the last digit the agreement shows.
+- **Rejected:** asking the model to check the math, and using ordinary floating-point numbers.
+- **Why:** a model can slip on arithmetic, and floating-point numbers aren't exact. The allowance keeps normal rounding from looking like an error.
+- **Not handled yet:** numbers spread over several sentences, and sentences with more than one purchase. Those are skipped, not guessed.

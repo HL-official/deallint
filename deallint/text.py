@@ -24,3 +24,13 @@ def sentence_at(text, position):
             return text[start:end.start() + 1].strip()
         start = end.end()
     return text[start:].strip()
+
+
+def sentences(text):
+    """Split a paragraph into its sentences."""
+    start = 0
+    for end in SENTENCE_END.finditer(text):
+        yield text[start:end.start() + 1].strip()
+        start = end.end()
+    if text[start:].strip():
+        yield text[start:].strip()
