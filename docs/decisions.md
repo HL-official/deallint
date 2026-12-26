@@ -37,3 +37,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** one correct contract text in `scripts/spa_text.py`. Each error is a sentence swap, and `answers.json` is written from the same swaps.
 - **Rejected:** writing each SPA and its answer key by hand.
 - **Why:** the answer key can't drift from the document, and adding more test SPAs in milestone 4 only means adding more swaps.
+
+## 7. Work out section numbers in Python and test them against Word
+
+- **Picked:** read the numbering settings from the `.docx` file, count the paragraphs, and compare the results with numbers exported from Word.
+- **Rejected:** asking Word for the numbers each time DealLint runs.
+- **Why:** controlling Word from a script was slow and sometimes got stuck. Reading the file is fast and doesn't need Word to be open.
+- **Not handled yet:** lists that restart partway, numbers inside tables, and section numbers typed as plain text.

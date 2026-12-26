@@ -13,3 +13,4 @@ DealLint checks a stock purchase agreement (SPA) against its term sheet and flag
 
 - Check that Ollama answers: `./venv/bin/python scripts/check_ollama.py`
 - Rebuild the sample documents: `./venv/bin/python scripts/make_samples.py`
+- Run the tests: `./venv/bin/python -m unittest discover tests`
