@@ -44,3 +44,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** asking Word for the numbers each time DealLint runs.
 - **Why:** controlling Word from a script was slow and sometimes got stuck. Reading the file is fast and doesn't need Word to be open.
 - **Not handled yet:** lists that restart partway, numbers inside tables, and section numbers typed as plain text.
+
+## 8. Check cross-references with code, not the model
+
+- **Picked:** find references with a text pattern, then look each one up in the list of real section numbers.
+- **Rejected:** asking the model whether each reference is valid.
+- **Why:** a section either exists or it doesn't, so code gives the same exact answer every time.
+- **Not handled yet:** a reference to a section that exists but is the wrong one.
