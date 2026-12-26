@@ -72,3 +72,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** asking the model to check the math, and using ordinary floating-point numbers.
 - **Why:** a model can slip on arithmetic, and floating-point numbers aren't exact. The allowance keeps normal rounding from looking like an error.
 - **Not handled yet:** numbers spread over several sentences, and sentences with more than one purchase. Those are skipped, not guessed.
+
+## 12. Report words and figures that disagree, without choosing one
+
+- **Picked:** turn the words into a number, compare it with the figures in brackets, and ask the reader to check which is right.
+- **Rejected:** suggesting that the words are right. Courts often prefer the words, but that doesn't show what the parties meant.
+- **Why:** the document alone can't settle it, and a confident wrong suggestion is worse than a question.
+- **Not handled yet:** fractions such as "one and one-half", and figures that come before the words.
