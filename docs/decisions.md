@@ -58,3 +58,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** reporting every capitalized phrase that has no definition.
 - **Why:** names such as "Lantern Robotics" and "Example Way" are capitalized too, and reporting them would bury the real issues.
 - **Not handled yet:** single-word terms such as "Investor", and terms that never have such a word in front.
+
+## 10. Use a fixed list of party words
+
+- **Picked:** group words for the same side of the deal, such as Purchaser, Buyer and Investor. Report any the agreement uses but doesn't define, and suggest the defined word from the same group.
+- **Rejected:** asking the model which party a word refers to.
+- **Why:** agreements use only a few common party words, so a short list is faster, predictable and easy to test.
+- **Not handled yet:** party words outside the list, and sentences that name the wrong party with a defined word.
