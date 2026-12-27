@@ -113,3 +113,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** a small FastAPI service that accepts connections only from this computer. The Word sidebar sends it the document and gets back the findings.
 - **Rejected:** rewriting the checks in TypeScript inside the sidebar, or hosting the service online.
 - **Why:** the checks stay in one place with their tests, and the document never leaves the laptop.
+
+## 18. Build the sidebar as a small React page served from this computer
+
+- **Picked:** React and TypeScript with Vite, served at `https://localhost:3000`, and a short `manifest.xml` that tells Word where to find it.
+- **Rejected:** Microsoft's project generator, and hosting the page online.
+- **Why:** the generator adds many files we don't need, and we can explain every file here. Word requires HTTPS, so a certificate trusted only on this computer is created with `npm run certificate`.
+- **Limit:** Microsoft requires its Office library to load from its own address, so opening the sidebar needs internet. The checks still run on this computer.

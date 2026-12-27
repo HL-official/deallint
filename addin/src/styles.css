@@ -1,0 +1,44 @@
+:root {
+  --text: #16181d;
+  --muted: #505763;
+  --serif: Charter, "Iowan Old Style", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+/* Word docks this page as a column. The glass box floats inside it. */
+body {
+  height: 100vh;
+  overflow: hidden;
+  font: 13px/1.45 var(--sans);
+  color: var(--text);
+  background:
+    radial-gradient(130% 55% at 100% 0%, #d3d1cb, transparent 70%),
+    radial-gradient(120% 50% at 0% 100%, #d9d8d4, transparent 70%),
+    #e8e7e4;
+}
+
+.glass {
+  position: absolute;
+  inset: 10px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: rgb(255 255 255 / .58);
+  border: 1px solid rgb(255 255 255 / .85);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(38 36 30 / .08), 0 16px 38px rgb(38 36 30 / .17);
+}
+
+.top {
+  position: absolute;
+  inset: 8px 8px auto;
+  padding: 10px 14px;
+  border-radius: 19px;
+  background: rgb(255 255 255 / .74);
+  border: 1px solid rgb(255 255 255 / .9);
+  box-shadow: 0 4px 16px rgb(38 36 30 / .1);
+}
+
+.brand { font: 600 17px/1.25 var(--serif); letter-spacing: -.005em; }
+
+.content { padding: 78px 18px 18px; color: var(--muted); }

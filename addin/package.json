@@ -1,0 +1,26 @@
+{
+  "name": "deallint-addin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "certificate": "office-addin-dev-certs install",
+    "remove-certificate": "office-addin-dev-certs uninstall",
+    "check-manifest": "office-addin-manifest validate manifest.xml"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/office-js": "^1.0.618",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "office-addin-dev-certs": "^3.0.1",
+    "office-addin-manifest": "^3.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
