@@ -5,6 +5,7 @@ from pathlib import Path
 
 from docx import Document
 
+from deallint.findings import Source
 from deallint.party_terms import check_party_terms
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
@@ -35,8 +36,15 @@ class PartyTermsTest(unittest.TestCase):
         self.assertIn("uses \u201cPurchaser\u201d", check(PARTIES, "The Buyer shall pay.")[0].message)
         self.assertIn("uses \u201cCompany\u201d", check(PARTIES, "It binds the Issuer.")[0].message)
 
+    def test_gives_the_fix_and_quotes_the_definition(self):
+        finding = check(PARTIES, "The Buyer shall pay.")[0]
+        self.assertEqual(finding.fix, "Purchaser")
+        self.assertEqual(finding.sources, [Source("Definition", PARTIES, "Purchaser")])
+
     def test_does_not_guess_a_word(self):
-        self.assertNotIn("uses", check(PARTIES, "The Seller shall pay.")[0].message)
+        finding = check(PARTIES, "The Seller shall pay.")[0]
+        self.assertNotIn("uses", finding.message)
+        self.assertEqual((finding.fix, finding.sources), (None, []))
 
     def test_skips_other_meanings(self):
         for text in (

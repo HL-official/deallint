@@ -21,7 +21,7 @@ def check_share_math(document):
         for sentence in sentences(text):
             problem = check_sentence(sentence)
             if problem:
-                found, message = problem
+                found, message, fix = problem
                 findings.append(Finding(
                     type="total_math_error",
                     section=section,
@@ -29,12 +29,13 @@ def check_share_math(document):
                     found=found,
                     message=message,
                     paragraph=index,
+                    fix=fix,
                 ))
     return findings
 
 
 def check_sentence(sentence):
-    """Return (stated total, message) if the total is wrong, or None."""
+    """Return (stated total, message, correct total) if the total is wrong, or None."""
     shares = list(SHARES.finditer(sentence))
     prices, totals = [], []
     for money in MONEY.finditer(sentence):
@@ -58,7 +59,7 @@ def check_sentence(sentence):
     message = (
         f"{share_count:,f} shares at {prices[0].group()} is {_dollars(correct)}, not {stated}."
     )
-    return stated, message
+    return stated, message, _dollars(correct)
 
 
 def amount(match):

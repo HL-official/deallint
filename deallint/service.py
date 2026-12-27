@@ -11,7 +11,7 @@ from docx import Document
 from fastapi import FastAPI, HTTPException, UploadFile
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from deallint.checks import check_agreement
+from deallint.checks import check_rules, check_terms
 from deallint.extraction import extract_terms
 from deallint.model import ModelError
 
@@ -30,27 +30,41 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/check")
-def check(agreement: UploadFile, term_sheet: UploadFile):
-    """Check an agreement against a term sheet and return the findings."""
-    agreement_document = _open(agreement.file.read(), "agreement")
-    sheet_bytes = term_sheet.file.read()
-    sheet_document = _open(sheet_bytes, "term sheet")
+# The sidebar calls these two at the same time, so quick issues show while the model still reads.
+@app.post("/check/rules")
+def rules(agreement: UploadFile):
+    """Return the issues that code finds in the agreement alone."""
+    return _reply(lambda: check_rules(_open(agreement, "agreement")))
+
+
+@app.post("/check/terms")
+def terms(agreement: UploadFile, term_sheet: UploadFile):
+    """Return the places where the agreement differs from the term sheet."""
+    return _reply(lambda: check_terms(_open(agreement, "agreement"), _read_sheet(term_sheet)))
+
+
+def _reply(check):
+    """Run a check and turn its findings, or its error, into a reply."""
     try:
-        fingerprint = hashlib.sha256(sheet_bytes).hexdigest()
-        if fingerprint not in _sheet_terms:
-            _sheet_terms[fingerprint] = extract_terms(sheet_document)
-        findings = check_agreement(agreement_document, _sheet_terms[fingerprint])
+        return {"findings": [asdict(finding) for finding in check()]}
     except ModelError as error:
         raise HTTPException(503, str(error)) from error
     except ValueError as error:  # a check could not run on this document
         raise HTTPException(422, str(error)) from error
-    return {"findings": [asdict(finding) for finding in findings]}
 
 
-def _open(content, name):
+def _read_sheet(upload):
+    document = _open(upload, "term sheet")
+    upload.file.seek(0)
+    fingerprint = hashlib.sha256(upload.file.read()).hexdigest()
+    if fingerprint not in _sheet_terms:
+        _sheet_terms[fingerprint] = extract_terms(document)
+    return _sheet_terms[fingerprint]
+
+
+def _open(upload, name):
     try:
-        return Document(io.BytesIO(content))
+        return Document(io.BytesIO(upload.file.read()))
     except Exception as error:  # python-docx raises many kinds of error for a bad file
         raise HTTPException(400, f"The {name} is not a Word document that can be read.") from error
 

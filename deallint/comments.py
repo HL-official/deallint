@@ -1,9 +1,10 @@
 """Add a Word comment to the document for each finding."""
-import re
 from copy import deepcopy
 
 from docx.oxml.ns import qn
 from docx.text.run import Run
+
+from deallint.findings import find_exact
 
 AUTHOR = "DealLint"
 INITIALS = "DL"
@@ -33,9 +34,7 @@ def find_words(text, finding):
     if sentence_start == -1:
         return 0, len(text)
     if finding.found:
-        # "2" must not match inside "25%", and "$1.2" must not match inside "$1.25".
-        words = re.compile(rf"(?<![\w.,]){re.escape(finding.found)}(?![\w]|[.,]\d)")
-        match = words.search(finding.sentence)
+        match = find_exact(finding.found, finding.sentence)
         if match:
             return sentence_start + match.start(), sentence_start + match.end()
     return sentence_start, sentence_start + len(finding.sentence)

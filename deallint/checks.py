@@ -23,7 +23,19 @@ def check_agreement(agreement, sheet_terms, ask=ask_model):
     sheet_terms comes from extract_terms(term_sheet), so one term sheet can be
     read once and used for several drafts.
     """
-    findings = [finding for check in RULE_CHECKS for finding in check(agreement)]
-    findings += compare_terms(sheet_terms, extract_terms(agreement, ask), agreement)
+    return _in_order(check_rules(agreement) + check_terms(agreement, sheet_terms, ask))
+
+
+def check_rules(agreement):
+    """Run the checks that need no model. They take less than a second."""
+    return _in_order([finding for check in RULE_CHECKS for finding in check(agreement)])
+
+
+def check_terms(agreement, sheet_terms, ask=ask_model):
+    """Compare the agreement with the term sheet. The model reads the agreement first."""
+    return _in_order(compare_terms(sheet_terms, extract_terms(agreement, ask), agreement))
+
+
+def _in_order(findings):
     # Findings with no place in the document go last.
     return sorted(findings, key=lambda f: (f.paragraph is None, f.paragraph or 0))

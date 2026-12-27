@@ -24,8 +24,9 @@ class ShareMathTest(unittest.TestCase):
                 self.assertEqual([(f.section, f.sentence, f.found) for f in found], expected)
 
     def test_shows_the_correct_total(self):
-        _, message = check_sentence("It buys 10,000,000 Shares at $1.20 per Share for $11,000,000.")
+        _, message, fix = check_sentence("It buys 10,000,000 Shares at $1.20 per Share for $11,000,000.")
         self.assertEqual(message, "10,000,000 shares at $1.20 is $12,000,000, not $11,000,000.")
+        self.assertEqual(fix, "$12,000,000")
 
     def test_accepts_correct_totals(self):
         for sentence in (

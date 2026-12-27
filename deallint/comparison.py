@@ -2,7 +2,7 @@
 import re
 from decimal import Decimal
 
-from deallint.findings import Finding
+from deallint.findings import Finding, Source, find_exact
 from deallint.share_math import MONEY, PAR_VALUE, PER_SHARE, amount
 from deallint.text import document_lines, sentence_at
 
@@ -46,7 +46,8 @@ def compare_terms(sheet_terms, agreement_terms, agreement):
         for value, shown, sentence, section, paragraph in mentions:
             if not _same(value, expected.value):
                 finding_type, label = LABELS[name]
-                message = f"The {label} here is {shown}, but the term sheet says {_display(name, expected.value)}"
+                correct = _display(name, expected.value)
+                message = f"The {label} here is {shown}, but the term sheet says {correct}"
                 findings.append(Finding(
                     type=finding_type,
                     section=section,
@@ -54,6 +55,13 @@ def compare_terms(sheet_terms, agreement_terms, agreement):
                     found=shown,
                     message=message.removesuffix(".") + ".",  # "L.P." already ends in a dot
                     paragraph=paragraph,
+                    # If the agreement writes the value another way, such as "two" for 2,
+                    # there are no exact words to replace, so a person has to edit it.
+                    fix=correct if find_exact(shown, sentence) else None,
+                    sources=[
+                        Source("Agreement", sentence, shown),
+                        Source("Term sheet", expected.sentence, correct),
+                    ],
                 ))
     return findings
 

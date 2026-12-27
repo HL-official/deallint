@@ -10,6 +10,7 @@ from docx import Document
 from deallint.checks import check_agreement
 from deallint.comparison import compare_terms
 from deallint.extraction import Term
+from deallint.findings import Source
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 ANSWERS = json.loads((SAMPLES / "answers.json").read_text(encoding="utf-8"))
@@ -69,6 +70,18 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(finding.message, "The closing date here is April 30, 2027, but the term sheet says March 31, 2027.")
         finding = compare(number_of_shares=Term(Decimal(9_000_000), "a sentence", "2.1", 0))[0]
         self.assertEqual(finding.message, "The number of shares here is 9,000,000, but the term sheet says 10,000,000.")
+
+    def test_gives_the_fix_and_quotes_both_documents(self):
+        finding = compare("The price is $1.25 per share.")[0]
+        self.assertEqual(finding.fix, "$1.20")
+        self.assertEqual(finding.sources, [
+            Source("Agreement", "The price is $1.25 per share.", "$1.25"),
+            Source("Term sheet", "term sheet", "$1.20"),
+        ])
+
+    def test_offers_no_fix_without_exact_words_to_replace(self):
+        finding = compare(board_seats=Term(Decimal(2), "It may designate two directors.", "5.1", 0))[0]
+        self.assertEqual((finding.found, finding.fix), ("2", None))
 
     def test_checks_every_price(self):
         found = compare("It pays $1.20 per share.", "The price is $1.25 per share.", "It repays $1.255 per share.")

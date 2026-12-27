@@ -120,3 +120,16 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** Microsoft's project generator, and hosting the page online.
 - **Why:** the generator adds many files we don't need, and we can explain every file here. Word requires HTTPS, so a certificate trusted only on this computer is created with `npm run certificate`.
 - **Limit:** Microsoft requires its Office library to load from its own address, so opening the sidebar needs internet. The checks still run on this computer.
+
+## 19. Return the quick issues first
+
+- **Picked:** two requests. `/check/rules` returns what code finds in under a second, and `/check/terms` returns the term sheet comparison when the model finishes, in about a minute.
+- **Rejected:** one request that waits for everything, and one long reply sent in pieces.
+- **Why:** the reader can start on real issues at once, and two ordinary requests are simpler to build and test. If the model fails, the quick issues still show.
+
+## 20. Offer a fix only when code knows the exact words to replace
+
+- **Picked:** each finding carries its fix, and quotes that show where the fix comes from. There is no fix when a person has to decide, or when the agreement writes the value another way, such as "two" for 2.
+- **Rejected:** asking the model to rewrite the sentence, and guessing a replacement.
+- **Why:** a wrong automatic change in a contract is worse than none, and a lawyer wants to see the source before accepting one.
+- **Known limit:** a corrected total uses the share count and price in that same sentence. If that price is wrong too, the total must be checked again after the price is fixed.
