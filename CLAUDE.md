@@ -22,3 +22,4 @@ DealLint checks a stock purchase agreement (SPA) against its term sheet and flag
 - Set up the sidebar once, from `addin/`: `npm install`, then `npm run certificate`
 - Start the sidebar, from `addin/`: `npm run dev`
 - Build the sidebar and check its manifest, from `addin/`: `npm run build && npm run check-manifest`
+- Test the sidebar's logic, from `addin/`: `npm test`

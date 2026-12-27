@@ -3,6 +3,8 @@
   --muted: #505763;
   --ink: #1d3f94;
   --ink-dark: #15306f;
+  --strike: #b3261e;
+  --line: #e2e4e8;
   --serif: Charter, "Iowan Old Style", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -55,15 +57,15 @@ body {
 .against button { flex: none; color: var(--ink); }
 .against button:hover { text-decoration: underline; }
 
-/* The list fades out as it scrolls under the top bar. */
+/* The list fades out as it scrolls under the top and bottom bars. */
 .scroll {
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  padding: 78px 8px 18px;
+  padding: 78px 8px 84px;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(transparent 66px, #000 84px);
-  mask-image: linear-gradient(transparent 66px, #000 84px);
+  -webkit-mask-image: linear-gradient(transparent 66px, #000 84px, #000 calc(100% - 82px), transparent calc(100% - 62px));
+  mask-image: linear-gradient(transparent 66px, #000 84px, #000 calc(100% - 82px), transparent calc(100% - 62px));
 }
 
 .start, .count { padding: 14px 10px 6px; }
@@ -107,10 +109,63 @@ body {
 .track i { display: block; width: 30%; height: 100%; border-radius: 4px; background: var(--ink); animation: read 1.8s ease-in-out infinite alternate; }
 @keyframes read { to { transform: translateX(234%); } }
 
+.issue {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  padding: 10px;
+  border-radius: 16px;
+  scroll-margin: 84px 0 78px;
+  transition: background .25s, box-shadow .25s;
+}
+.issue:hover { background: rgb(255 255 255 / .45); }
+.issue.open { background: rgb(255 255 255 / .92); box-shadow: 0 1px 2px rgb(38 36 30 / .07), 0 6px 18px rgb(38 36 30 / .1); }
+.places { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.places button { color: var(--muted); }
+.places button:hover, .places button.now { color: var(--ink); font-weight: 600; }
+.head { width: 100%; text-align: left; }
+.words { display: block; font: 400 17px/1.35 var(--serif); }
+.words del { color: var(--strike); text-decoration-thickness: 1px; }
+.words ins { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.why { display: block; margin-top: 2px; color: var(--muted); }
+.sources { margin: 9px 0 2px; padding-top: 9px; border-top: 1px solid var(--line); }
+.sources div { display: grid; grid-template-columns: 72px 1fr; gap: 8px; }
+.sources div + div { margin-top: 5px; }
+.sources dt { color: var(--muted); }
+.sources dd { font: 400 14px/1.35 var(--serif); }
+.sources mark { background: none; color: inherit; font-weight: 700; }
+.problem { margin-top: 8px; color: var(--strike); }
+.issue.settled { padding-block: 6px; }
+.settled .places { padding-top: 0; }
+.settledline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--muted); }
+.settledline button { color: var(--ink); }
+.settledline button:hover { text-decoration: underline; }
+
+.dock {
+  position: absolute;
+  inset: auto 8px 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid rgb(255 255 255 / .9);
+  border-radius: 19px;
+  background: rgb(255 255 255 / .74);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: 0 4px 16px rgb(38 36 30 / .1);
+}
+.dock .primary { padding: 8px 18px; }
+.step { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.step:hover, .plain:hover { background: rgb(38 36 30 / .07); }
+.step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.plain { margin-left: auto; padding: 8px 14px; border-radius: 99px; color: var(--muted); font-weight: 500; }
+.plain:hover { color: var(--text); }
+
 @media (prefers-reduced-motion: reduce) {
-  .primary { transition: none; }
+  .primary, .issue { transition: none; }
   .track i { width: 100%; animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .top { background: #fff; }
+  .glass, .top, .dock { background: #fff; }
 }

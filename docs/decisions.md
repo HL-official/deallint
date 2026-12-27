@@ -151,3 +151,15 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** if either check fails, the heading says "Check not finished" and the reason shows under that group.
 - **Rejected:** showing the number of issues found so far.
 - **Why:** testing with the service turned off showed "0 issues found", which would make an unchecked agreement look clean.
+
+## 24. Find the paragraph first, then the words in it
+
+- **Picked:** match the finding's sentence to a paragraph in Word, using its position to tell identical sentences apart, then select the exact words inside it.
+- **Rejected:** searching the whole document for the words, and trusting the paragraph position alone.
+- **Why:** "Investor" appears in several sections, so a plain search can land on the wrong one. Positions shift when someone edits the document, and the service leaves out table text while Word counts it. If only one place can't be confirmed, the sidebar says so and selects nothing.
+
+## 25. Test the sidebar's logic with Node's own test runner
+
+- **Picked:** `node --test` for grouping, quotes and finding the words, kept in functions that don't need Word.
+- **Rejected:** adding a test framework, or testing only by hand in Word.
+- **Why:** these are the parts most likely to go wrong, and this needs no extra packages.

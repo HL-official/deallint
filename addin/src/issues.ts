@@ -1,0 +1,29 @@
+import type { Finding } from "./service";
+
+/** One row in the list. The same problem in several places is one issue. */
+export interface Issue {
+  id: string;
+  places: Finding[];
+}
+
+export function groupFindings(findings: Finding[]): Issue[] {
+  const issues = new Map<string, Issue>();
+  for (const finding of findings) {
+    const id = `${finding.type}: ${finding.message}`;
+    const issue = issues.get(id);
+    if (issue) issue.places.push(finding);
+    else issues.set(id, { id, places: [finding] });
+  }
+  return [...issues.values()];
+}
+
+/** Cut a long quote down to the words that matter and a little text around them. */
+export function excerpt(sentence: string, words: string): { before: string; words: string; after: string } {
+  const at = words ? sentence.indexOf(words) : -1;
+  if (at === -1) return { before: sentence, words: "", after: "" };
+  let before = sentence.slice(0, at);
+  let after = sentence.slice(at + words.length);
+  if (before.length > 90) before = `… ${before.slice(-80).replace(/^\S*\s+/, "")}`;
+  if (after.length > 40) after = `${after.slice(0, 30).replace(/\s+\S*$/, "")} …`;
+  return { before, words, after };
+}
