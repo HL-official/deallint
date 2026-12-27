@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { makeChange } from "./change";
 import { excerpt, groupFindings, type Issue } from "./issues";
 import { jumpTo } from "./jump";
 import type { Finding } from "./service";
@@ -13,16 +14,21 @@ interface Current {
   problem?: string;
 }
 
+/** What the reader decided about an issue. */
+type Decision = "skipped" | "changed";
+
 export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
   const [current, setCurrent] = useState<Current | null>(null);
-  const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [changing, setChanging] = useState(false);
+  const busy = useRef(false); // locks at once, before the buttons are drawn as disabled
   const list = useRef<HTMLElement>(null);
   useGlide(list);
 
   const termIssues = terms.status === "done" ? groupFindings(terms.findings) : [];
   const ruleIssues = rules.status === "done" ? groupFindings(rules.findings) : [];
   const all = [...termIssues, ...ruleIssues];
-  const left = all.filter((issue) => !skipped.has(issue.id));
+  const left = all.filter((issue) => !decisions[issue.id]);
   const open = left.find((issue) => issue.id === current?.id);
 
   async function show(issue: Issue, place = 0) {
@@ -31,19 +37,40 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
     if (!finding.sentence) return; // for example, a term the model could not find
     const found = await jumpTo(finding).catch(() => false);
     if (found) return;
-    const problem = "These words could not be found. The agreement may have changed since the check.";
-    setCurrent((now) => (now?.id === issue.id && now.place === place ? { ...now, problem } : now));
+    report(issue, "These words could not be found. The agreement may have changed since the check.");
   }
 
-  function skip(issue: Issue) {
+  /** Show a problem under the issue, if it is still the open one. */
+  function report(issue: Issue, problem: string) {
+    setCurrent((now) => (now?.id === issue.id ? { ...now, problem } : now));
+  }
+
+  async function change(issue: Issue) {
+    if (busy.current) return; // a second click must not change the words twice
+    busy.current = true;
+    setChanging(true);
+    try {
+      const result = await makeChange(issue.places);
+      if (result === "changed") settle(issue, "changed");
+      else if (result === "untracked") report(issue, "Word would not turn on Track Changes, so DealLint changed nothing. The document may be protected.");
+      else report(issue, "DealLint could not tell exactly which words to change, so it changed nothing.");
+    } catch {
+      report(issue, "Word reported an error during this change. Check these words in the agreement.");
+    } finally {
+      busy.current = false;
+      setChanging(false);
+    }
+  }
+
+  function settle(issue: Issue, decision: Decision) {
     const next = left[left.indexOf(issue) + 1] ?? left.find((other) => other !== issue);
-    setSkipped(new Set([...skipped, issue.id]));
+    setDecisions((now) => ({ ...now, [issue.id]: decision }));
     if (next) show(next);
     else setCurrent(null);
   }
 
   function undo(issue: Issue) {
-    setSkipped(new Set([...skipped].filter((id) => id !== issue.id)));
+    setDecisions(({ [issue.id]: _, ...rest }) => rest);
     show(issue);
   }
 
@@ -54,7 +81,7 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
         key={issue.id}
         issue={issue}
         current={issue === open ? current : null}
-        skipped={skipped.has(issue.id)}
+        decision={decisions[issue.id]}
         onShow={(place) => show(issue, place)}
         onUndo={() => undo(issue)}
       />
@@ -77,10 +104,15 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
             <>
               <Step label="Previous issue" path="M4 10l4-4 4 4" onClick={() => step(-1)} />
               <Step label="Next issue" path="M4 6l4 4 4-4" onClick={() => step(1)} />
-              <button className="plain" onClick={() => skip(open)}>Skip</button>
+              <button className="plain" disabled={changing} onClick={() => settle(open, "skipped")}>Skip</button>
+              {open.places.every((place) => place.fix) && (
+                <button className="primary" disabled={changing} onClick={() => change(open)}>
+                  {open.places.length > 1 ? `Change all ${open.places.length}` : "Change"}
+                </button>
+              )}
             </>
           ) : (
-            <button className="primary" onClick={() => show(left[0])}>Review one by one</button>
+            <button className="primary wide" onClick={() => show(left[0])}>Review one by one</button>
           )}
         </div>
       )}
@@ -120,11 +152,11 @@ function Group(props: { title: string; check: Check; wait: string; children: Rea
 function Row(props: {
   issue: Issue;
   current: Current | null;
-  skipped: boolean;
+  decision?: Decision;
   onShow: (place: number) => void;
   onUndo: () => void;
 }) {
-  const { issue, current, skipped, onShow, onUndo } = props;
+  const { issue, current, decision, onShow, onUndo } = props;
   const row = useRef<HTMLDivElement>(null);
   const isOpen = current !== null;
   useLayoutEffect(() => {
@@ -135,7 +167,7 @@ function Row(props: {
   const { sources } = issue.places[current?.place ?? 0];
   const name = found || "Check by hand";
   return (
-    <div ref={row} data-id={issue.id} className={`issue${isOpen ? " open" : ""}${skipped ? " settled" : ""}`}>
+    <div ref={row} data-id={issue.id} className={`issue${isOpen ? " open" : ""}${decision ? " settled" : ""}`}>
       <div className="places">
         {issue.places.map(({ section, sentence }, place) =>
           sentence ? (
@@ -150,10 +182,10 @@ function Row(props: {
           ) : null,
         )}
       </div>
-      {skipped ? (
+      {decision ? (
         <div className="settledline">
-          <span>Skipped {name}</span>
-          <button onClick={onUndo}>Undo</button>
+          <span>{decision === "changed" ? `Changed to ${fix}` : `Skipped ${name}`}</span>
+          {decision === "skipped" && <button onClick={onUndo}>Undo</button>}
         </div>
       ) : (
         <div>

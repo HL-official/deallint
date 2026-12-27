@@ -155,7 +155,8 @@ body {
   backdrop-filter: blur(16px) saturate(1.6);
   box-shadow: 0 4px 16px rgb(38 36 30 / .1);
 }
-.dock .primary { padding: 8px 18px; }
+.dock .primary { width: auto; padding: 8px 18px; }
+.dock .wide { flex: 1; }
 .step { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
 .step:hover, .plain:hover { background: rgb(38 36 30 / .07); }
 .step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

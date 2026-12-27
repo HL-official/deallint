@@ -33,12 +33,17 @@ test("treats Word's special spaces as ordinary ones", () => {
 
 test("picks the words in the right sentence", () => {
   const text = "The Investor pays. The Investor signs.";
-  assert.deepEqual(findWords(text, finding({ sentence: "The Investor signs.", found: "Investor" })), { which: 1, count: 2 });
+  assert.deepEqual(findWords(text, finding({ sentence: "The Investor signs.", found: "Investor" })), { which: 1, count: 2, onlyMatch: true });
+});
+
+test("notices when the words appear twice in the sentence", () => {
+  const sentence = "The Investor signs the Investor Rights Agreement.";
+  assert.deepEqual(findWords(sentence, finding({ sentence, found: "Investor" })), { which: 0, count: 2, onlyMatch: false });
 });
 
 test("does not match part of a longer amount", () => {
   const sentence = "It pays $1.25, then $1.2 per share.";
-  assert.deepEqual(findWords(sentence, finding({ sentence, found: "$1.2" })), { which: 1, count: 2 });
+  assert.deepEqual(findWords(sentence, finding({ sentence, found: "$1.2" })), { which: 1, count: 2, onlyMatch: true });
   assert.equal(findWords("Two directors.", finding({ sentence: "Two directors.", found: "2" })), null);
 });
 

@@ -163,3 +163,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** `node --test` for grouping, quotes and finding the words, kept in functions that don't need Word.
 - **Rejected:** adding a test framework, or testing only by hand in Word.
 - **Why:** these are the parts most likely to go wrong, and this needs no extra packages.
+
+## 26. Make fixes as tracked changes, and only when every place is certain
+
+- **Picked:** turn on Track Changes, replace only the wrong words, then restore Word's setting. All places are found before any is changed. If one is missing, or the words appear twice in the issue's sentence, nothing is changed.
+- **Rejected:** editing the text directly, and replacing every match in the sentence.
+- **Why:** the lawyer must be able to see and reject each change. A second "Investor" in a sentence may be part of a name, such as "Investor Rights Agreement". If Word won't turn on Track Changes, for example in a protected document, DealLint doesn't edit at all.
+- **Not handled yet:** the Python checks can't read text inside tracked changes, so a second check misreads a changed sentence until the change is accepted or rejected.
