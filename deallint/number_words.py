@@ -16,9 +16,11 @@ SCALES = {"thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000}
 
 _word = "|".join(sorted([*ONES, *TENS, *SCALES, "hundred"], key=len, reverse=True))
 _unit = r"percent|per\s+cent|dollars|days|months|years|shares"
+_number = rf"(?:{_word})(?:[\s-]+(?:and\s+)?(?:{_word}))*"
+NUMBER_WORDS = re.compile(rf"\b{_number}\b", re.IGNORECASE)  # "thirty", "twenty-five", "one hundred and twenty"
 WORDS_AND_FIGURES = re.compile(
-    # The words: "thirty", "twenty-five", "one hundred and twenty"
-    rf"(?<!point )\b(?P<words>(?:{_word})(?:[\s-]+(?:and\s+)?(?:{_word}))*)"
+    # The words: "thirty percent", "twelve million and 50/100 dollars"
+    rf"(?<!point )\b(?P<words>{_number})"
     rf"(?:\s+and\s+(?P<cents>\d\d)/100)?(?:\s+(?:{_unit}))?"
     # The figures: "(30)", "(25%)", "($12,000,000)", "(45 days)"
     rf"\s*\(\$?(?P<figures>\d[\d,]*(?:\.\d+)?)\s*(?:%|{_unit})?\)",

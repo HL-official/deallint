@@ -1,6 +1,8 @@
 """Text helpers shared by the checks."""
 import re
 
+from docx.table import Table
+
 from deallint.numbering import read_numbers
 
 # A sentence ends at . ? or ! before a capital letter, but not after these abbreviations.
@@ -14,6 +16,20 @@ def paragraphs_with_sections(document):
     for index, paragraph in enumerate(document.paragraphs):
         section = numbered.get(index, section)
         yield index, section, paragraph.text
+
+
+def document_lines(document):
+    """Yield (paragraph index, section, text) for each paragraph and table row, in order."""
+    paragraphs = paragraphs_with_sections(document)
+    section = "Introduction"
+    for block in document.iter_inner_content():
+        if isinstance(block, Table):
+            for row in block.rows:
+                yield None, section, ": ".join(cell.text.strip() for cell in row.cells)
+        else:
+            index, section, text = next(paragraphs)
+            if text.strip():
+                yield index, section, text
 
 
 def sentence_at(text, position):

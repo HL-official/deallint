@@ -47,9 +47,9 @@ def check_sentence(sentence):
     if not len(shares) == len(prices) == len(totals) == 1:
         return None
 
-    share_count, _ = _value(shares[0])
-    price, _ = _value(prices[0])
-    total, last_digit = _value(totals[0])
+    share_count, _ = amount(shares[0])
+    price, _ = amount(prices[0])
+    total, last_digit = amount(totals[0])
     correct = share_count * price
     if abs(correct - total) < last_digit:  # the same amount, allowing for rounding
         return None
@@ -61,7 +61,7 @@ def check_sentence(sentence):
     return stated, message
 
 
-def _value(match):
+def amount(match):
     """Return the exact amount, and the size of its last written digit."""
     number = Decimal(match.group(1).replace(",", ""))
     scale = SCALES.get((match.group(2) or "").lower(), 1)

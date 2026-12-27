@@ -8,9 +8,11 @@ DealLint checks a stock purchase agreement (SPA) against its term sheet and flag
 2. **Checks:** rule checks, model extraction, Word comments.
 3. **Word add-in:** FastAPI service and a Word add-in sidebar in React/TypeScript with tracked-change fixes.
 4. **Evaluation and polish:** test set of 10 SPAs with ~30 planted errors and a score, polish, README.
+5. **Full-length agreements:** support real SPAs that are too long for one model request, with restarted lists, typed section numbers and text in tables.
 
 ## Commands
 
 - Check that Ollama answers: `./venv/bin/python scripts/check_ollama.py`
 - Rebuild the sample documents: `./venv/bin/python scripts/make_samples.py`
 - Run the tests: `./venv/bin/python -m unittest discover tests`
+- Test the real model on the samples: `./venv/bin/python scripts/check_extraction.py`

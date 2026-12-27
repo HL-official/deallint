@@ -79,3 +79,11 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** suggesting that the words are right. Courts often prefer the words, but that doesn't show what the parties meant.
 - **Why:** the document alone can't settle it, and a confident wrong suggestion is worse than a question.
 - **Not handled yet:** fractions such as "one and one-half", and figures that come before the words.
+
+## 13. Let the model find terms, and let code confirm them
+
+- **Picked:** the model returns each term's value and the sentence it copied. Code accepts the value only if a real sentence in the document contains it. If the copied sentence is wrong, code uses another sentence only when exactly one contains the value.
+- **Rejected:** trusting the model's answer, or finding every term with text patterns.
+- **Why:** agreements word these terms in many ways, which suits a model. But in a trial the model gave the right closing date with the wrong sentence, so its answers need checking.
+- **Known problem:** when an agreement states two different prices, the model picks one, and which one changed when the prompt wording changed. In the sample documents, 17 of 18 terms are correct for this reason. The comparison step needs to look at every stated price.
+- **Not handled yet:** documents too long for one request, about 28,000 characters. These stop with an error until milestone 5.
