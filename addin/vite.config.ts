@@ -17,6 +17,13 @@ export default defineConfig(({ command }) => ({
   plugins: [react()],
   server:
     command === "serve"
-      ? { host: "localhost", port: 3000, strictPort: true, https: localCertificate() }
+      ? {
+          host: "localhost",
+          port: 3000,
+          strictPort: true,
+          https: localCertificate(),
+          // Pass checks on to the Python service, so it needs no certificate of its own.
+          proxy: { "/check": "http://127.0.0.1:8000" },
+        }
       : undefined,
 }));

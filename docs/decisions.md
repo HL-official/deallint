@@ -133,3 +133,21 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** asking the model to rewrite the sentence, and guessing a replacement.
 - **Why:** a wrong automatic change in a contract is worse than none, and a lawyer wants to see the source before accepting one.
 - **Known limit:** a corrected total uses the share count and price in that same sentence. If that price is wrong too, the total must be checked again after the price is fixed.
+
+## 21. Let Word hand over the open agreement
+
+- **Picked:** the sidebar asks Word for a copy of the open document, so unsaved edits are checked too. The reader chooses only the term sheet file.
+- **Rejected:** asking the reader to pick the agreement file as well.
+- **Why:** a file on disk can be older than what is on screen, and picking it again is an easy place to choose the wrong draft.
+
+## 22. Send checks through the sidebar's own server
+
+- **Picked:** the sidebar's server passes `/check` requests on to the Python service on the same computer.
+- **Rejected:** a second certificate for the service, and letting other web pages call it directly.
+- **Why:** a page served over HTTPS should not call a plain HTTP address, and this way the service needs no extra setup.
+
+## 23. Say when a check did not finish
+
+- **Picked:** if either check fails, the heading says "Check not finished" and the reason shows under that group.
+- **Rejected:** showing the number of issues found so far.
+- **Why:** testing with the service turned off showed "0 issues found", which would make an unchecked agreement look clean.
