@@ -18,3 +18,4 @@ DealLint checks a stock purchase agreement (SPA) against its term sheet and flag
 - Test the real model on the samples: `./venv/bin/python scripts/check_extraction.py`
 - Run every check on the samples and score them: `./venv/bin/python scripts/check_samples.py`
 - Check an agreement and save a copy with comments in `output/`: `./venv/bin/python -m deallint samples/spa_1.docx samples/term_sheet.docx`
+- Start the local service: `./venv/bin/python -m deallint.service`

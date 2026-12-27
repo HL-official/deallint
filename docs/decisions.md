@@ -107,3 +107,9 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** commenting on whole paragraphs, and changing the original file.
 - **Why:** the reader sees the problem at once, and the original stays untouched. If the exact words can't be found, the comment covers the sentence.
 - **Not handled yet:** findings inside tables. Their comment goes on the first text in the document and quotes the sentence.
+
+## 17. Run the checks in a local service
+
+- **Picked:** a small FastAPI service that accepts connections only from this computer. The Word sidebar sends it the document and gets back the findings.
+- **Rejected:** rewriting the checks in TypeScript inside the sidebar, or hosting the service online.
+- **Why:** the checks stay in one place with their tests, and the document never leaves the laptop.
