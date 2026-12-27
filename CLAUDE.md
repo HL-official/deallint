@@ -16,3 +16,4 @@ DealLint checks a stock purchase agreement (SPA) against its term sheet and flag
 - Rebuild the sample documents: `./venv/bin/python scripts/make_samples.py`
 - Run the tests: `./venv/bin/python -m unittest discover tests`
 - Test the real model on the samples: `./venv/bin/python scripts/check_extraction.py`
+- Run every check on the samples and score them: `./venv/bin/python scripts/check_samples.py`

@@ -87,3 +87,16 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Why:** agreements word these terms in many ways, which suits a model. But in a trial the model gave the right closing date with the wrong sentence, so its answers need checking.
 - **Known problem:** when an agreement states two different prices, the model picks one, and which one changed when the prompt wording changed. In the sample documents, 17 of 18 terms are correct for this reason. The comparison step needs to look at every stated price.
 - **Not handled yet:** documents too long for one request, about 28,000 characters. These stop with an error until milestone 5.
+
+## 14. Check every mention of a price or party name
+
+- **Picked:** the model reads the term sheet and the agreement. For prices and party names, code also compares every mention in the agreement with the term sheet.
+- **Rejected:** comparing only the model's one answer for each term.
+- **Why:** an agreement can contradict itself. SPA 1 states both $1.25 and $1.20, so one answer can hide the error.
+- **Not handled yet:** per-share amounts that aren't the purchase price, such as a dividend, would be flagged by mistake. So would a related company with a similar full name. Closing date, share count and board seats are still checked in one place only.
+
+## 15. Say so when a term could not be confirmed
+
+- **Picked:** a "please check this yourself" finding for each term the model missed or code couldn't confirm.
+- **Rejected:** leaving the term out of the results.
+- **Why:** silence would look like the term had been checked and was fine.

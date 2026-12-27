@@ -1,0 +1,29 @@
+"""Run every check on an agreement."""
+from deallint.comparison import compare_terms
+from deallint.cross_references import check_cross_references
+from deallint.defined_terms import check_undefined_terms
+from deallint.extraction import extract_terms
+from deallint.model import ask_model
+from deallint.number_words import check_number_words
+from deallint.party_terms import check_party_terms
+from deallint.share_math import check_share_math
+
+RULE_CHECKS = [
+    check_cross_references,
+    check_undefined_terms,
+    check_party_terms,
+    check_share_math,
+    check_number_words,
+]
+
+
+def check_agreement(agreement, sheet_terms, ask=ask_model):
+    """Return every Finding, in document order.
+
+    sheet_terms comes from extract_terms(term_sheet), so one term sheet can be
+    read once and used for several drafts.
+    """
+    findings = [finding for check in RULE_CHECKS for finding in check(agreement)]
+    findings += compare_terms(sheet_terms, extract_terms(agreement, ask), agreement)
+    # Findings with no place in the document go last.
+    return sorted(findings, key=lambda f: (f.paragraph is None, f.paragraph or 0))

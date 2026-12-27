@@ -9,4 +9,4 @@ class Finding:
     sentence: str   # the sentence that contains it
     found: str      # the exact words with the problem
     message: str    # explanation for the reader
-    paragraph: int  # position in document.paragraphs, used to place a comment
+    paragraph: int | None  # position in document.paragraphs, or None if it has no place there
