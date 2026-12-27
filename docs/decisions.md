@@ -100,3 +100,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** a "please check this yourself" finding for each term the model missed or code couldn't confirm.
 - **Rejected:** leaving the term out of the results.
 - **Why:** silence would look like the term had been checked and was fine.
+
+## 16. Attach each comment to the exact words, in a copy of the file
+
+- **Picked:** split Word's text runs so the comment covers only the words with the problem, and save the result as a new file in `output/`.
+- **Rejected:** commenting on whole paragraphs, and changing the original file.
+- **Why:** the reader sees the problem at once, and the original stays untouched. If the exact words can't be found, the comment covers the sentence.
+- **Not handled yet:** findings inside tables. Their comment goes on the first text in the document and quotes the sentence.
