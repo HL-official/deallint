@@ -277,3 +277,30 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Why:** agreements often say "the number of shares set forth opposite the Purchaser's name on Exhibit A", so the number is only there.
 - **Several share counts:** if the schedule lists more than one, code adds them up, and uses the total only if it matches the price per share and the largest dollar amount in the schedule. Otherwise DealLint asks the reader to check.
 - **Other exhibits:** DealLint says that they weren't checked.
+
+## 43. Say why a term has no value
+
+- **Picked:** separate messages for a blank, a closing that depends on conditions, a term that wasn't found and an answer that couldn't be confirmed. A blank or condition takes the reader to its place in the agreement.
+- **Rejected:** one "please check this yourself" for everything, and saying that a term "is not in this agreement".
+- **Why:** each case needs a different next step. The model can also miss a term, so DealLint only says that it wasn't found.
+- **Terms missing from the term sheet:** they are one note under the list, not issues, because there is nothing to compare.
+
+## 44. Use the agreement's own date when it closes on signing
+
+- **Picked:** if the closing is "on the date of this Agreement", use the date in the opening paragraph, and say so in the message.
+- **Rejected:** asking the reader to look it up.
+- **Why:** many deals sign and close on the same day, and the date is already in the agreement.
+
+## 45. Compare one investor in a round with several
+
+- **Picked:** the term sheet's investor has to be one of those listed. Its number of shares can match that investor's row or the whole round.
+- **Rejected:** comparing with the one investor the model names, and guessing which number the term sheet means.
+- **Why:** a term sheet can describe one investor's part or the whole round. When neither number matches, the message gives both, and there is no one-click fix for numbers in the schedule.
+- **Limit:** if the term sheet means one investor's shares but gives the round's total by mistake, DealLint doesn't notice.
+
+## 46. Check every share count that is being bought
+
+- **Picked:** check each number of shares that follows words such as "purchase", "sell" or "issue", as well as those defined as "Shares" or followed by a price.
+- **Rejected:** checking every number of shares in the agreement.
+- **Why:** a signed agreement stated the share count in two places, and DealLint only checked one. Most other counts are about something else, so code skips authorized, reserved and outstanding shares, options, conversions, and common stock in a preferred stock deal.
+- **Known limit:** a repeated count without any of these words nearby is still missed.

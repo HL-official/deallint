@@ -3,9 +3,11 @@ import re
 from decimal import Decimal
 
 from deallint.findings import Finding, Source, find_exact
-from deallint.extraction import DATE, read_dates
+from deallint.dates import DATE, read_dates
+from deallint.schedule import find_row, has_several_investors, plain_name
 from deallint.share_math import MONEY, PAR_VALUE, PER_SHARE, SHARES, amount
-from deallint.text import document_lines, sentence_at, sentences
+from deallint.text import SCHEDULE, document_lines, sentence_at, sentences
+from deallint.terms import BLANK_TERM, CONDITIONAL, NOT_FOUND
 
 # Term name: (finding type, what to call it in a message)
 LABELS = {
@@ -26,6 +28,14 @@ OTHER_COMPANY = re.compile(  # "its manager, Northfield Ventures Management, LLC
 )
 SHARES_MEANS = re.compile(r"[\u201c\"]Shares[\u201d\"],?\s+means\b")
 AT_PRICE = re.compile(r"\s+at\s+(?:a\s+(?:purchase\s+)?price\s+of\s+)?\$")
+# "agrees to purchase 1,000 shares". Lowercase only, so that "Purchase Price" doesn't count.
+BUYING = re.compile(r"\b(?:purchase|buy|sell|issue)s?\b|\b(?:sale|issuance)\b")
+OTHER_SHARES = re.compile(  # shares that are not the ones being bought now
+    r"\b(?:authorized|outstanding|reserved?|options?|up\s+to|additional|convert(?:s|ed)?|convertible\s+into|conversion"
+    r"|exercis\w+|granted|dividends?|plan)\b|(?<!and\s)\bwarrants?\b",  # but not "represents and warrants"
+    re.IGNORECASE,
+)
+COMMON_STOCK = re.compile(r"\s*(?:of\s+)?(?:the\s+)?(?:Company\S*\s+)?common\b", re.IGNORECASE)
 # The Closing "shall take place on or before", or "has not occurred by", the date that follows.
 CLOSING_BY = re.compile(
     r"\bClosing[\u201d\")]*\s+(?:shall|will|must|has\s+not|does\s+not|is\s+not|is\s+to)\b[^.;]{0,250}"
@@ -36,12 +46,25 @@ CLOSING_BY = re.compile(
 def compare_terms(sheet_terms, agreement_terms, agreement):
     """Return a Finding for each term that differs from the term sheet or could not be checked."""
     lines = list(document_lines(agreement))
-    findings = []
+    several = has_several_investors(lines)
+    findings, not_compared = [], []
     for name in LABELS:
         expected, stated = sheet_terms[name], agreement_terms[name]
         if expected.value is None:
-            findings.append(_unconfirmed(name, "term sheet", expected))
+            if expected.gap in (NOT_FOUND, BLANK_TERM):
+                not_compared.append(name)
+            else:
+                findings.append(_unconfirmed(name, "term sheet", expected))
             continue
+        if several and name == "investor":
+            findings += _compare_listed_investor(expected, lines)
+            continue
+        if several and name == "number_of_shares":
+            investor = sheet_terms["investor"].value
+            row = find_row(investor, lines, agreement_terms["price_per_share"].value) if investor else None
+            if row and row.shares is not None:
+                findings += _compare_listed_shares(expected, stated, row)
+                continue
 
         # The model gives one answer, but an agreement can state the same term several times.
         mentions = []
@@ -58,30 +81,72 @@ def compare_terms(sheet_terms, agreement_terms, agreement):
             place = (stated.value, _display(name, stated.value), stated.sentence, stated.section, stated.paragraph)
             if place[2:] not in [mention[2:] for mention in mentions]:
                 mentions.append(place)
+        elif stated.gap == BLANK_TERM or (stated.gap == CONDITIONAL and not mentions):
+            findings.append(_gap(name, stated, expected))
         elif not mentions:
-            findings.append(_unconfirmed(name, "agreement", stated))
+            findings.append(_not_found(name) if stated.gap == NOT_FOUND else _unconfirmed(name, "agreement", stated))
 
         for value, shown, sentence, section, paragraph in mentions:
             if not _same(value, expected.value):
-                finding_type, label = LABELS[name]
-                correct = _display(name, expected.value)
-                message = f"The {label} here is {shown}, but the term sheet says {correct}"
-                findings.append(Finding(
-                    type=finding_type,
-                    section=section,
-                    sentence=sentence,
-                    found=shown,
-                    message=message.removesuffix(".") + ".",  # "L.P." already ends in a dot
-                    paragraph=paragraph,
-                    # If the agreement writes the value another way, such as "two" for 2,
-                    # there are no exact words to replace, so a person has to edit it.
-                    fix=correct if find_exact(shown, sentence) else None,
-                    sources=[
-                        Source("Agreement", sentence, shown),
-                        Source("Term sheet", expected.sentence, correct),
-                    ],
+                findings.append(_mismatch(
+                    name, value, sentence, section, paragraph, expected,
+                    shown=shown, on_signing=stated.on_signing and sentence == stated.sentence,
+                    can_fix=section != SCHEDULE,  # the schedule holds totals, which one edit would not put right
                 ))
+    if not_compared:
+        names = ", ".join(LABELS[name][1] for name in not_compared)
+        findings.append(_note("not_compared", f"Not compared, because the term sheet doesn\u2019t seem to give a value: {names}."))
     return findings
+
+
+def _mismatch(name, value, sentence, section, paragraph, expected, shown=None, on_signing=False, whole=None, can_fix=True):
+    """Return the Finding for a value that differs from the term sheet."""
+    finding_type, label = LABELS[name]
+    shown = shown or _display(name, value)
+    correct = _display(name, expected.value)
+    message = f"The {label} here is {shown}, but the term sheet says {correct}"
+    if on_signing:
+        message = f"The closing is on the date of this agreement, {shown}, but the term sheet says {correct}"
+    elif whole is not None:
+        message = f"This investor buys {shown} shares of {_display(name, whole)} in total, but the term sheet says {correct}"
+    return Finding(
+        type=finding_type,
+        section=section,
+        sentence=sentence,
+        found=shown,
+        message=message.removesuffix(".") + ".",  # "L.P." already ends in a dot
+        paragraph=paragraph,
+        # If the agreement writes the value another way, such as "two" for 2,
+        # there are no exact words to replace, so a person has to edit it.
+        fix=correct if can_fix and find_exact(shown, sentence) else None,
+        sources=[Source("Agreement", sentence, shown), Source("Term sheet", expected.sentence, correct)],
+    )
+
+
+def _compare_listed_investor(expected, lines):
+    """The term sheet's investor only has to be one of the investors in the agreement."""
+    if any(
+        plain_name(expected.value) in plain_name(text)
+        for _, section, text in lines if section in ("Introduction", SCHEDULE)
+    ):
+        return []
+    findings = [
+        _mismatch("investor", value, sentence, section, paragraph, expected)
+        for value, _, sentence, section, paragraph in _every_full_name(expected.value, lines)
+        if not _same(value, expected.value)
+    ]
+    return findings or [_note("unconfirmed_term", (
+        f"This agreement has a list of investors, but {expected.value} was not found in it. Please check the list yourself."
+    ))]
+
+
+def _compare_listed_shares(expected, stated, row):
+    """The term sheet can give one investor's shares or the whole round. Either one is fine."""
+    if expected.value in (row.shares, stated.value):
+        return []
+    paragraph, text = row.place
+    whole = stated.value if stated.value != row.shares else None
+    return [_mismatch("number_of_shares", row.shares, text, SCHEDULE, paragraph, expected, whole=whole, can_fix=False)]
 
 
 def _every_price(lines):
@@ -98,7 +163,9 @@ def _every_price(lines):
 
 
 def _every_share_count(lines):
-    """Find how many shares are sold, where "Shares" is defined and where the Shares are priced."""
+    """Find how many shares are sold: where "Shares" is defined, and where shares are priced, bought or issued."""
+    # Common stock is only what is being sold if the agreement has no preferred stock.
+    has_preferred = any("preferred" in text.lower() for _, _, text in lines)
     mentions = []
     for paragraph, section, text in lines:
         for sentence in sentences(text):
@@ -106,7 +173,14 @@ def _every_share_count(lines):
                 defined = position == 0 and SHARES_MEANS.search(sentence[:match.start()])
                 # A capital marks the shares in this deal: "10,000,000 Shares at $1.20".
                 priced = match.group().endswith("Shares") and AT_PRICE.match(sentence, match.end())
-                if defined or priced:
+                before, after = sentence[:match.start()], sentence[match.end():]
+                bought = (
+                    BUYING.search(before)
+                    and not OTHER_SHARES.search(before)
+                    and not OTHER_SHARES.search(after[:60])
+                    and not (has_preferred and COMMON_STOCK.match(after))
+                )
+                if defined or priced or bought:
                     count, _ = amount(match)
                     mentions.append((count, _display("number_of_shares", count), sentence, section, paragraph))
     return mentions
@@ -151,12 +225,33 @@ def _display(name, value):
     return value if isinstance(value, str) else f"{value.normalize():,f}"
 
 
-def _unconfirmed(name, document, term):
+def _gap(name, stated, expected):
+    """Report a term that the agreement leaves blank, or a closing that depends on conditions."""
+    label, correct = LABELS[name][1], _display(name, expected.value)
+    if stated.gap == BLANK_TERM:
+        kind, message = "blank_term", f"The {label} is not filled in. The term sheet says {correct}"
+    else:
+        kind = "unconfirmed_term"
+        message = f"The closing depends on conditions and has no fixed date here. The term sheet says {correct}"
     return Finding(
-        type="unconfirmed_term",
-        section="",
-        sentence="",
-        found="",
-        message=f"Please check the {LABELS[name][1]} in the {document} yourself. {term.problem}",
-        paragraph=None,
+        type=kind, section=stated.section, sentence=stated.sentence, found=stated.words,
+        message=message.removesuffix(".") + ".", paragraph=stated.paragraph,
+        sources=[
+            Source("Agreement", stated.sentence, stated.words),
+            Source("Term sheet", expected.sentence, correct),
+        ],
     )
+
+
+def _not_found(name):
+    where = "It may be in another one, such as a voting agreement." if name == "board_seats" else "Please check it yourself."
+    return _note("unconfirmed_term", f"The {LABELS[name][1]} was not found in this agreement. {where}")
+
+
+def _unconfirmed(name, document, term):
+    return _note("unconfirmed_term", f"Please check the {LABELS[name][1]} in the {document} yourself. {term.problem}")
+
+
+def _note(kind, message):
+    """Return a Finding that has no place in the agreement."""
+    return Finding(type=kind, section="", sentence="", found="", message=message, paragraph=None)

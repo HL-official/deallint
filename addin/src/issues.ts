@@ -6,9 +6,13 @@ export interface Issue {
   places: Finding[];
 }
 
+/** A note tells the reader what was not compared. It is not an issue to review. */
+export const isNote = (finding: Finding) => finding.type === "not_compared";
+
 export function groupFindings(findings: Finding[]): Issue[] {
   const issues = new Map<string, Issue>();
   for (const finding of findings) {
+    if (isNote(finding)) continue;
     const id = `${finding.type}: ${finding.message}`;
     const issue = issues.get(id);
     if (issue) issue.places.push(finding);

@@ -1,13 +1,15 @@
 """Read the deal terms from a document with the model, then check its answers."""
 import re
-from dataclasses import dataclass
-from datetime import datetime
 from decimal import Decimal
 from difflib import SequenceMatcher
 
+from deallint.dates import read_dates
+from deallint.gaps import BLANK, explain_gap
 from deallint.model import CHARS_PER_TOKEN, CONTEXT, REPLY_TOKENS, ask_model
 from deallint.number_words import NUMBER_WORDS, words_to_number
+from deallint.schedule import SHARE_CELL, schedule_cells, total_shares
 from deallint.share_math import MONEY, NUMBER, PER_SHARE, amount
+from deallint.terms import BLANK_TERM, NOT_FOUND, Term
 from deallint.text import SCHEDULE, document_lines, sentences
 from deallint.words import ROLES
 
@@ -44,33 +46,18 @@ _ANSWER = {
 SCHEMA = {"type": "object", "properties": {name: _ANSWER for name in TERMS}, "required": list(TERMS)}
 
 COUNT = re.compile(rf"(?<![$\d.,])({NUMBER})(?:\s+(thousand|million|billion))?", re.IGNORECASE)
-DATE = re.compile(
-    r"\b(January|February|March|April|May|June|July|August|September|October|November|December)"
-    r"\s+(\d{1,2}),\s+(\d{4})\b"
-)
 # A value can be in the document and still be about something else. These catch the usual mix-ups.
 PER_SHARE_BEFORE = re.compile(r"per\s+share\b[^$]{0,30}$", re.IGNORECASE)  # "Price per share: $1.20"
 OTHER_SHARES = re.compile(r"\b(?:authorized|outstanding|reserved)\b", re.IGNORECASE)
+BOARD = re.compile(r"\b(?:board|directors?|designat\w+)\b", re.IGNORECASE)
 WHOLE_BOARD = re.compile(
     r"\bsize\s+of\s+the\b[^.]{0,40}\bboard\b|\bboard\b[^.]{0,60}\b(?:consists?|comprised|composed)\s+of\b", re.IGNORECASE
 )
 PARTY_LABELS = {word.lower() for role in ROLES for word in role} | {"investors", "purchasers", "buyers", "sellers"}
 MAX_NAME_WORDS = 12
-
-SHARE_CELL = re.compile(rf"({NUMBER})(?:\s+(thousand|million|billion))?(?:\s+shares\b.*)?", re.IGNORECASE)
-DOLLAR_CELL = re.compile(r"\d[\d,]*\.\d\d")
+MAX_LABEL_LINE = 100  # "Price per share: $[__]"
 
 MIN_MATCH = 0.6  # how much of the model's copied sentence must match the real one
-
-
-@dataclass
-class Term:
-    """A confirmed term, or the reason it could not be confirmed."""
-    value: object = None    # a name, Decimal or date
-    sentence: str = ""      # the real sentence in the document
-    section: str = ""
-    paragraph: int | None = None  # None for a line in a table
-    problem: str = ""
 
 
 def extract_terms(document, ask=ask_model):
@@ -87,29 +74,17 @@ def extract_terms(document, ask=ask_model):
         terms = _combine(lines, [_read(part, ask, "part of a deal document") for part in parts], ask)
     if terms["number_of_shares"].section == SCHEDULE:
         terms["number_of_shares"] = _total_shares(terms["number_of_shares"], terms["price_per_share"].value, lines)
-    return terms
+    return {name: term if term.value is not None else explain_gap(name, term, lines) for name, term in terms.items()}
 
 
 def _total_shares(term, price, lines):
-    """Return the number of shares in the whole deal, when the schedule of purchasers lists several.
-
-    The schedule can have a row for each investor or a column for each kind of share. A total is
-    only used if, at the price per share, it comes to the largest dollar amount in the schedule.
-    """
-    cells = [cell.strip() for _, section, text in lines if section == SCHEDULE for cell in text.split(": ")]
-    counts = [
-        amount(match)[0] for cell in cells
-        if (match := SHARE_CELL.fullmatch(cell)) and not DOLLAR_CELL.fullmatch(cell)
-    ]
-    if len(set(counts) | {term.value}) == 1:
-        return term
-    paid = max((amount(money)[0] for cell in cells for money in MONEY.finditer(cell)), default=None)
-    # The dollar sign can be in a cell of its own, so "100,000,000.00" is also an amount.
-    paid = max([paid or Decimal(0)] + [Decimal(cell.replace(",", "")) for cell in cells if DOLLAR_CELL.fullmatch(cell)])
-    if price and paid:
-        for total in [*counts, sum(counts)]:
-            if total * price == paid:
-                return Term(total, term.sentence, term.section, term.paragraph)
+    """Return the number of shares in the whole deal, when the schedule of purchasers lists several."""
+    cells = [cell for _, cell in schedule_cells(lines)]
+    total = total_shares(cells, price)
+    if total is not None:
+        return Term(total, term.sentence, term.section, term.paragraph)
+    if not any(SHARE_CELL.fullmatch(cell) for cell in cells):
+        return term  # the number is inside a sentence, not in a cell
     return Term(problem="The schedule of purchasers lists several numbers of shares, and their total could not be confirmed.")
 
 
@@ -146,9 +121,9 @@ def _combine(lines, readings, ask):
             result[name] = candidates[name][0]
         elif values:
             result[name] = Term(problem="The document seems to state more than one value.")
-        else:
-            result[name] = readings[0][name] if len({r[name].problem for r in readings}) == 1 else next(
-                r[name] for r in readings if "did not find" not in r[name].problem
+        else:  # a blank says the most, and "not found" the least
+            result[name] = min(
+                (r[name] for r in readings), key=lambda term: (term.gap != BLANK_TERM, term.gap == NOT_FOUND)
             )
     return result
 
@@ -173,16 +148,20 @@ def _confirm(name, answer, places):
     """Accept the model's answer only if a sentence in the document contains it, about the right thing."""
     kind = TERMS[name][0]
     stated = answer.get("value", "").strip()
-    if not stated:
-        return Term(problem="The model did not find this term.")
+    if BLANK.search(stated):
+        return _find_blank(kind, stated, answer.get("sentence", ""), places)
     values = _read_values(kind, stated)
-    if kind == "name" and not _is_full_name(stated):
-        return Term(problem="The model did not find this term.")
+    # Words such as "set forth on Exhibit A" point to the value, but don't give it.
+    if not stated or (kind == "name" and not _is_full_name(stated)) or (not values and not re.search(r"\d", stated)):
+        return Term(problem="The model did not find this term.", gap=NOT_FOUND)
     if not values:
         return Term(problem=f"The model's answer \u201c{stated}\u201d could not be read.")
     value = values[0]
 
-    containing = [place for place in places if _contains(kind, value, place[0]) and _is_about(name, value, place[0])]
+    stating = [place for place in places if _contains(kind, value, place[0])]
+    containing = [place for place in stating if _is_about(name, value, place[0])]
+    if stating and not containing:  # the value is there, but it is the size of the board, for example
+        return Term(problem="The model did not find this term.", gap=NOT_FOUND)
     copied = answer.get("sentence", "")
     best = max(containing, key=lambda place: _similarity(copied, place[0]), default=None)
     if best and (_similarity(copied, best[0]) >= MIN_MATCH or len(containing) == 1):
@@ -191,10 +170,26 @@ def _confirm(name, answer, places):
     return Term(problem=f"The model's answer \u201c{stated}\u201d could not be confirmed in the document.")
 
 
+def _find_blank(kind, stated, copied, places):
+    """Return a Term that points to the blank the model gave as its answer."""
+    if kind in ("money", "count"):  # a long sentence can have other blanks, such as the par value
+        places = [place for place in places if len(place[0]) <= MAX_LABEL_LINE and len(BLANK.findall(place[0])) == 1]
+    blank = BLANK.search(stated).group()
+    containing = [place for place in places if blank in place[0]]
+    best = max(containing, key=lambda place: _similarity(copied, place[0]), default=None)
+    if best is None or _similarity(copied, best[0]) < MIN_MATCH:
+        return Term(problem="The model did not find this term.", gap=NOT_FOUND)
+    sentence, section, paragraph = best
+    return Term(None, sentence, section, paragraph, gap=BLANK_TERM, words=blank)
+
+
 def _is_full_name(text):
     """False for "the Purchaser", or for a whole sentence given as a name."""
     words = re.sub(r"^the\s+", "", text.strip(), flags=re.IGNORECASE).split()
-    return 0 < len(words) <= MAX_NAME_WORDS and words[0][0].isupper() and " ".join(words).lower() not in PARTY_LABELS
+    if not 0 < len(words) <= MAX_NAME_WORDS or not words[0][0].isupper() or " ".join(words).lower() in PARTY_LABELS:
+        return False
+    # "The Company is and always has been ..." has many lowercase words. A name has "of" or "and" at most.
+    return sum(word[0].islower() and word not in ("of", "and", "the", "for", "a", "an") for word in words) < 2
 
 
 def _is_about(name, value, sentence):
@@ -207,7 +202,7 @@ def _is_about(name, value, sentence):
     if name == "number_of_shares":
         return not OTHER_SHARES.search(sentence)
     if name == "board_seats":
-        return not WHOLE_BOARD.search(sentence)
+        return bool(BOARD.search(sentence)) and not WHOLE_BOARD.search(sentence)
     return True
 
 
@@ -222,10 +217,6 @@ def _read_values(kind, text):
     numbers = [amount(match)[0] for match in COUNT.finditer(text)]
     words = [words_to_number(match.group()) for match in NUMBER_WORDS.finditer(text)]
     return numbers + [Decimal(number) for number in words if number is not None]
-
-
-def read_dates(text):
-    return [datetime.strptime(" ".join(parts), "%B %d %Y").date() for parts in DATE.findall(text)]
 
 
 def _contains(kind, value, sentence):

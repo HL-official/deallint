@@ -15,6 +15,10 @@ test("the same problem in two places is one issue", () => {
   assert.deepEqual(issues.map((issue) => issue.places.map((place) => place.section)), [["4.3", "6.3"], ["1"]]);
 });
 
+test("a note about what was not compared is not an issue", () => {
+  assert.deepEqual(groupFindings([finding({ type: "not_compared" })]), []);
+});
+
 test("uses the service's position, which leaves out table text", () => {
   const paragraphs = [outside("Intro"), inTable("It pays."), outside("It pays."), outside("It pays.")];
   assert.equal(findParagraph(paragraphs, finding({ sentence: "It pays.", paragraph: 2 })), 3);

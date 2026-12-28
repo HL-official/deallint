@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { makeChange } from "./change";
-import { excerpt, groupFindings, type Issue } from "./issues";
+import { excerpt, groupFindings, isNote, type Issue } from "./issues";
 import { jumpTo } from "./jump";
 import type { Finding } from "./service";
 import { undoChange } from "./undo";
@@ -175,6 +175,8 @@ function Group(props: { title: string; check: Check; wait: string; children: Rea
       {check.status === "failed" && <p className="note" role="alert">{check.message}</p>}
       {check.status === "done" && children.length === 0 && <p className="note">No issues found.</p>}
       {children}
+      {check.status === "done" &&
+        check.findings.filter(isNote).map(({ message }) => <p key={message} className="note">{message}</p>)}
     </section>
   );
 }

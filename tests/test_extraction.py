@@ -67,7 +67,7 @@ class ExtractionTest(unittest.TestCase):
             "price_per_share": ("It buys 1,000 shares, no par value per share, of the Company, for a purchase price of $6,000,000.", "$6,000,000"),
             "number_of_shares": ("37,502,000 shares of Preferred Stock are authorized.", "37,502,000"),
             "board_seats": ("The authorized size of the Board shall be eight (8) as of the Closing.", "8"),
-            "company": ("The Company sells the shares.", "The Company"),
+            "company": ("The Company is and always has been a C corporation.", "The Company is and always has been a C corporation."),
             "investor": ("Each of the investors listed on Exhibit A buys shares.", "the investors listed on Exhibit A"),
         }
         for name, answer in cases.items():

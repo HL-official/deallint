@@ -9,8 +9,8 @@ from docx import Document
 
 from deallint.checks import check_agreement
 from deallint.comparison import compare_terms
-from deallint.extraction import Term
 from deallint.findings import Source
+from deallint.terms import BLANK_TERM, CONDITIONAL, NOT_FOUND, Term
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 ANSWERS = json.loads((SAMPLES / "answers.json").read_text(encoding="utf-8"))
@@ -115,6 +115,27 @@ class ComparisonTest(unittest.TestCase):
         )
         self.assertEqual([f.found for f in found], ["12,000,000", "11,000,000"])
 
+    def test_checks_every_place_where_shares_are_bought(self):
+        found = compare(
+            "The Company desires to issue to the Purchaser, on these terms, 1,200 shares of Series A Preferred Stock.",
+            "The Purchaser agrees to purchase from the Company 1,300 shares of Series A Convertible Preferred Stock.",
+        )
+        self.assertEqual([f.found for f in found], ["1,200", "1,300"])
+
+    def test_skips_shares_that_are_not_being_bought_now(self):
+        self.assertEqual(compare(
+            "The investor shall have the option (but not the obligation) to purchase up to 500 shares of Series A Preferred Stock.",
+            "It may sell 600 additional shares of Series A Preferred Stock later.",
+            "It reserved for issuance 700 shares of its stock.",
+            "It will issue 800 shares on conversion of the Shares.",
+            "It agreed to issue 900 shares of Common Stock to its founder.",
+            "Under the Purchase Agreement it has 950 shares.",
+        ), [])
+
+    def test_checks_common_stock_when_that_is_the_deal(self):
+        found = compare("The Purchaser agrees to purchase 900 shares of Common Stock.")
+        self.assertEqual([f.found for f in found], ["900"])
+
     def test_checks_every_closing_deadline(self):
         found = compare(
             "The sale (the \u201cClosing\u201d) shall take place remotely, on a day that is on or before March 31, 2027.",
@@ -132,6 +153,32 @@ class ComparisonTest(unittest.TestCase):
         finding = compare(board_seats=Term(problem="The model did not find this term."))[0]
         self.assertEqual(finding.type, "unconfirmed_term")
         self.assertIn("Please check the number of board seats in the agreement yourself.", finding.message)
+
+    def test_terms_missing_from_the_term_sheet_are_one_note(self):
+        gaps = {"board_seats": Term(gap=NOT_FOUND), "closing_date": Term(gap=BLANK_TERM)}
+        found = compare_terms(SHEET | gaps, SHEET, Document())
+        self.assertEqual([f.type for f in found], ["not_compared"])
+        self.assertIn("closing date, number of board seats.", found[0].message)
+
+    def test_blank_term_points_to_the_blank(self):
+        finding = compare(price_per_share=Term(None, "It is $[__] per share.", "1.1", 0, gap=BLANK_TERM, words="[__]"))[0]
+        self.assertEqual((finding.type, finding.found, finding.section, finding.fix), ("blank_term", "[__]", "1.1", None))
+        self.assertEqual(finding.message, "The price per share is not filled in. The term sheet says $1.20.")
+
+    def test_term_that_is_not_in_the_agreement(self):
+        message = compare(board_seats=Term(gap=NOT_FOUND))[0].message
+        self.assertEqual(message, "The number of board seats was not found in this agreement. It may be in another one, such as a voting agreement.")
+
+    def test_conditional_closing_unless_a_deadline_is_stated(self):
+        term = Term(None, "It closes when all conditions are met.", "2", 0, gap=CONDITIONAL)
+        self.assertIn("no fixed date", compare(closing_date=term)[0].message)
+        self.assertEqual(compare("The Closing shall occur on or before March 31, 2027.", closing_date=term), [])
+
+    def test_says_when_the_date_is_the_agreements_own(self):
+        term = Term(date(2027, 1, 5), "It closes on the date of this Agreement.", "2", 0, on_signing=True)
+        finding = compare(closing_date=term)[0]
+        self.assertEqual(finding.message, "The closing is on the date of this agreement, January 5, 2027, but the term sheet says March 31, 2027.")
+        self.assertIsNone(finding.fix)
 
 
 if __name__ == "__main__":
