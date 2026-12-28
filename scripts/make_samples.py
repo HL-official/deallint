@@ -10,9 +10,11 @@ from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Pt, RGBColor
 
+import held_out
 import spa_text
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+HELD_OUT = SAMPLES / "held_out"  # contracts for the score, never used to develop a check
 HEADER = "Sample, fictional parties"
 
 COMPANY = "Lantern Robotics, Inc."
@@ -140,9 +142,9 @@ def add_text(paragraph, text):
             paragraph.add_run(part).bold = part.startswith("\u201c") or None
 
 
-def build_spa(errors):
-    """Build one SPA. Return the document and its text as (section, text) pairs."""
-    sentences = dict(spa_text.CLEAN)
+def build_spa(errors, harmless=()):
+    """Build one SPA, with errors and correct but unusual sentences swapped in. Return the document and its text as (section, text) pairs."""
+    sentences = {**spa_text.CLEAN, **dict(harmless)}
     for error in errors:
         sentences.update(error["swaps"])
 
@@ -211,20 +213,24 @@ def answer_key(errors, located):
     return answers
 
 
+def write_spas(folder, spas, harmless=None):
+    """Save each SPA in the folder, and one answer key for all of them."""
+    answers = {}
+    for name, errors in spas.items():
+        doc, located = build_spa(errors, (harmless or {}).get(name, {}))
+        doc.save(folder / name)
+        answers[name] = answer_key(errors, located)
+    text = json.dumps(answers, indent=2, ensure_ascii=False) + "\n"
+    (folder / "answers.json").write_text(text, encoding="utf-8")
+    print(f"Wrote {len(answers)} agreements and answers.json in {folder.name}/")
+
+
 def main():
-    SAMPLES.mkdir(exist_ok=True)
+    HELD_OUT.mkdir(parents=True, exist_ok=True)
     build_term_sheet().save(SAMPLES / "term_sheet.docx")
 
-    answers = {}
-    spas = {"spa_1.docx": spa_text.SPA_1_ERRORS, "spa_2.docx": spa_text.SPA_2_ERRORS}
-    for name, errors in spas.items():
-        doc, located = build_spa(errors)
-        doc.save(SAMPLES / name)
-        answers[name] = answer_key(errors, located)
-
-    text = json.dumps(answers, indent=2, ensure_ascii=False) + "\n"
-    (SAMPLES / "answers.json").write_text(text, encoding="utf-8")
-    print("Wrote term_sheet.docx, answers.json and", ", ".join(answers))
+    write_spas(SAMPLES, {"spa_1.docx": spa_text.SPA_1_ERRORS, "spa_2.docx": spa_text.SPA_2_ERRORS})
+    write_spas(HELD_OUT, held_out.ERRORS, held_out.HARMLESS)
 
 
 if __name__ == "__main__":

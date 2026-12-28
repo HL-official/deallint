@@ -17,6 +17,7 @@ DealLint checks a stock purchase agreement (SPA) against its term sheet and flag
 - Run the tests: `./venv/bin/python -m unittest discover tests`
 - Test the real model on the samples: `./venv/bin/python scripts/check_extraction.py`
 - Run every check on the samples and score them: `./venv/bin/python scripts/check_samples.py`
+- Score the held-out contracts (about 6 minutes): `./venv/bin/python scripts/check_samples.py --held-out`
 - Check an agreement and save a copy with comments in `output/`: `./venv/bin/python -m deallint samples/spa_1.docx samples/term_sheet.docx`
 - Start the local service: `./venv/bin/python -m deallint.service`
 - Set up the sidebar once, from `addin/`: `npm install`, then `npm run certificate`

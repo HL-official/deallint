@@ -48,6 +48,96 @@ CLEAN = {
         "Notices to the Purchaser must be sent to Northfield Ventures Fund I, L.P., 200 Sample Street, Wilmington, "
         "Delaware, notices@northfield.example."
     ),
+    "parties": (
+        'This Series A Preferred Stock Purchase Agreement (this "Agreement") is dated as of March 1, 2027, '
+        'and is between Lantern Robotics, Inc., a Delaware corporation (the "Company"), and Northfield '
+        'Ventures Fund I, L.P., a Delaware limited partnership (the "Purchaser").'
+    ),
+    "confidential_definition": (
+        '"Confidential Information" means all non-public information about the Company that the Company gives'
+        " to the Purchaser, other than information that becomes public through no fault of the Purchaser."
+    ),
+    "lien_definition": (
+        '"Lien" means any mortgage, pledge, security interest or other encumbrance.'
+    ),
+    "shares_definition": (
+        '"Shares" means the 10,000,000 shares of Series A Preferred Stock to be issued and sold under this '
+        'Agreement, and "Share" means any one of them.'
+    ),
+    "price_delivery": (
+        "the Purchaser shall deliver to the Company the Aggregate Purchase Price."
+    ),
+    "valid_issuance": (
+        "When issued and paid for under this Agreement, the Shares will be validly issued, fully paid and "
+        "nonassessable, and free of any Lien other than transfer restrictions under this Agreement and "
+        "applicable securities Laws."
+    ),
+    "no_conflict": (
+        "The signing and performance of this Agreement by the Company do not violate the Certificate of "
+        "Incorporation or the Company's bylaws, breach any material contract to which the Company is a party,"
+        " violate any Law that applies to the Company, or create a Lien on any of its assets."
+    ),
+    "accredited": (
+        "The Purchaser is an accredited investor, as that term is defined in Rule 501(a) under the Securities"
+        " Act."
+    ),
+    "transfer_limits": (
+        "The Purchaser shall not transfer the Shares unless the transfer is registered under the Securities "
+        "Act or exempt from registration, except that the Purchaser may transfer Shares to an Affiliate that "
+        "agrees in writing to be bound by this Agreement."
+    ),
+    "deliveries_reference": (
+        "the Company has made the deliveries described in Section 2.4."
+    ),
+    "board_rights_end": (
+        "These rights end when the Purchaser and its Affiliates together hold less than twenty-five percent "
+        "(25%) of the Shares."
+    ),
+    "financial_reports": (
+        "For as long as the Purchaser holds any Shares, the Company shall deliver to the Purchaser unaudited "
+        "quarterly financial statements within forty-five (45) days after the end of each fiscal quarter, and"
+        " annual financial statements within one hundred twenty (120) days after the end of each fiscal year."
+    ),
+    "confidentiality_exceptions": (
+        "The Purchaser may disclose Confidential Information to its partners, advisers and Affiliates who "
+        "need to know it and who are bound to keep it confidential, and as required by Law."
+    ),
+    "conduct": (
+        "From the date of this Agreement until the Closing or the termination of this Agreement under Section"
+        " 7.1, the Company shall carry on its business in the ordinary course and shall not, without the "
+        "written consent of the Purchaser, issue any stock other than under its equity incentive plan, amend "
+        "the Certificate of Incorporation or pay any dividend."
+    ),
+    "legend_removal": (
+        "The Company shall remove the legend at the Purchaser's request once the Shares may be sold without "
+        "restriction under the Securities Act."
+    ),
+    "outside_date_termination": (
+        "by either party, by written notice to the other, if the Closing has not occurred by the Outside "
+        "Date, unless that party's breach of this Agreement caused the delay; or"
+    ),
+    "termination_effect": (
+        "If this Agreement is terminated under Section 7.1, neither party has any further obligation under "
+        "it, except that Section 6.3 and Section 8 remain in effect and neither party is released from "
+        "liability for a breach that occurred before the termination."
+    ),
+    "survival": (
+        "The representations and warranties in Section 3 and Section 4 survive the Closing for eighteen (18) "
+        "months."
+    ),
+    "company_notices": (
+        "Notices to the Company must be sent to Lantern Robotics, Inc., 100 Example Way, Wilmington, "
+        "Delaware, legal@lantern.example."
+    ),
+    "amendment": (
+        "This Agreement may be amended, and any of its terms waived, only in a writing signed by the Company "
+        "and the Purchaser."
+    ),
+    "assignment": (
+        "Neither party may assign this Agreement without the written consent of the other party, except that "
+        "the Purchaser may assign its rights to an Affiliate that receives Shares in accordance with Section "
+        "4.5."
+    ),
 }
 
 SPA_1_ERRORS = [
@@ -115,9 +205,7 @@ SPA_2_ERRORS = [
 ]
 
 INTRO = [
-    'This Series A Preferred Stock Purchase Agreement (this "Agreement") is dated as of March 1, 2027, and is between '
-    'Lantern Robotics, Inc., a Delaware corporation (the "Company"), and Northfield Ventures Fund I, L.P., a Delaware '
-    'limited partnership (the "Purchaser").',
+    "{parties}",
     "The Company designs and sells mobile robots for use in warehouses. The Company wishes to raise capital by issuing "
     "shares of its preferred stock, and the Purchaser wishes to buy those shares on the terms of this Agreement.",
     "The Company and the Purchaser therefore agree as follows:",
@@ -133,8 +221,7 @@ DEFINITIONS = [
     '"Certificate of Incorporation" means the Company\'s amended and restated certificate of incorporation, as in effect '
     "at the Closing.",
     '"Common Stock" means the common stock of the Company, par value $0.0001 per share.',
-    '"Confidential Information" means all non-public information about the Company that the Company gives to the '
-    "Purchaser, other than information that becomes public through no fault of the Purchaser.",
+    "{confidential_definition}",
     '"Financial Statements" means the Company\'s unaudited balance sheet as of the Balance Sheet Date and its unaudited '
     "statements of income and cash flows for the year then ended.",
     '"Governmental Authority" means any federal, state, local or foreign government, court, agency or regulator.',
@@ -142,14 +229,13 @@ DEFINITIONS = [
     "registrations for any of them.",
     '"Knowledge" means the actual knowledge of the Company\'s executive officers after reasonable inquiry.',
     '"Law" means any statute, rule, regulation, order or decree of a Governmental Authority.',
-    '"Lien" means any mortgage, pledge, security interest or other encumbrance.',
+    "{lien_definition}",
     "{mae_definition}",
     '"Person" means any individual, corporation, partnership, limited liability company, trust or other entity.',
     "{price}",
     '"Securities Act" means the Securities Act of 1933, as amended, and the rules issued under it.',
     '"Series A Preferred Stock" means the Series A preferred stock of the Company, par value $0.0001 per share.',
-    '"Shares" means the 10,000,000 shares of Series A Preferred Stock to be issued and sold under this Agreement, '
-    'and "Share" means any one of them.',
+    "{shares_definition}",
 ]
 
 # Each section is (title, clauses). Each clause is (caption, text, subclauses).
@@ -176,7 +262,7 @@ SECTIONS = [
             "in book-entry form;",
             "the Company shall deliver to the Purchaser a certificate of its secretary attaching the Certificate of "
             "Incorporation, the Company's bylaws and the Board resolutions approving this Agreement; and",
-            "the Purchaser shall deliver to the Company the Aggregate Purchase Price.",
+            "{price_delivery}",
         ]),
         ("Use of Proceeds",
          "The Company shall use the proceeds from the sale of the Shares for product development, hiring, working capital "
@@ -201,14 +287,11 @@ SECTIONS = [
          "it in accordance with its terms, except as limited by bankruptcy, insolvency and similar Laws affecting "
          "creditors generally and by general principles of equity.", []),
         ("Valid Issuance",
-         "When issued and paid for under this Agreement, the Shares will be validly issued, fully paid and nonassessable, "
-         "and free of any Lien other than transfer restrictions under this Agreement and applicable securities Laws. The "
+         "{valid_issuance} The "
          "Common Stock issuable on conversion of the Shares has been duly reserved and, when issued in accordance with the "
          "Certificate of Incorporation, will be validly issued, fully paid and nonassessable.", []),
         ("No Conflict",
-         "The signing and performance of this Agreement by the Company do not violate the Certificate of Incorporation or "
-         "the Company's bylaws, breach any material contract to which the Company is a party, violate any Law that applies "
-         "to the Company, or create a Lien on any of its assets. No consent of any Governmental Authority is needed for "
+         "{no_conflict} No consent of any Governmental Authority is needed for "
          "the Company to issue the Shares, other than notice filings under applicable securities Laws.", []),
         ("Litigation",
          "There is no claim, action or investigation pending before any Governmental Authority or, to the Company's "
@@ -245,13 +328,10 @@ SECTIONS = [
          "{purchaser_information} Nothing in this Section 4.3 limits the representations of the Company in Section 3 or "
          "the right of the Purchaser to rely on them.", []),
         ("Accredited Status",
-         "The Purchaser is an accredited investor, as that term is defined in Rule 501(a) under the Securities Act. The "
+         "{accredited} The "
          "Purchaser is able to bear the economic risk of its investment, including a complete loss.", []),
         ("Restricted Securities",
-         "The Purchaser understands that the Shares have not been registered under the Securities Act. The Purchaser shall "
-         "not transfer the Shares unless the transfer is registered under the Securities Act or exempt from registration, "
-         "except that the Purchaser may transfer Shares to an Affiliate that agrees in writing to be bound by this "
-         "Agreement.", []),
+         "The Purchaser understands that the Shares have not been registered under the Securities Act. {transfer_limits}", []),
         ("Available Funds",
          "The Purchaser has, and will have at the Closing, enough cash or callable capital commitments to pay the "
          "Aggregate Purchase Price.", []),
@@ -266,7 +346,7 @@ SECTIONS = [
             "the Certificate of Incorporation has been filed with the Secretary of State of the State of Delaware and is "
             "in effect;",
             "the Board has taken the action needed to comply with Section 6.1; and",
-            "the Company has made the deliveries described in Section 2.4.",
+            "{deliveries_reference}",
         ]),
         ("Conditions of the Company",
          "The obligation of the Company to issue and sell the Shares at the Closing is subject to each of the following "
@@ -279,44 +359,32 @@ SECTIONS = [
     ("COVENANTS", [
         ("Board Representation",
          "{board_seat} The Purchaser may remove or replace any such individual at any time by written notice to the Company. "
-         "These rights end when the Purchaser and its Affiliates together hold less than twenty-five percent (25%) of the "
-         "Shares.", []),
+         "{board_rights_end}", []),
         ("Information Rights",
-         "For as long as the Purchaser holds any Shares, the Company shall deliver to the Purchaser unaudited quarterly "
-         "financial statements within forty-five (45) days after the end of each fiscal quarter, and annual financial "
-         "statements within one hundred twenty (120) days after the end of each fiscal year.", []),
+         "{financial_reports}", []),
         ("Confidentiality",
-         "{purchaser_confidentiality} The Purchaser may disclose Confidential Information to its partners, advisers and "
-         "Affiliates who need to know it and who are bound to keep it confidential, and as required by Law.", []),
+         "{purchaser_confidentiality} {confidentiality_exceptions}", []),
         ("Conduct Before Closing",
-         "From the date of this Agreement until the Closing or the termination of this Agreement under Section 7.1, the "
-         "Company shall carry on its business in the ordinary course and shall not, without the written consent of the "
-         "Purchaser, issue any stock other than under its equity incentive plan, amend the Certificate of Incorporation "
-         "or pay any dividend.", []),
+         "{conduct}", []),
         ("Legends",
-         "{legend_reference} The Company shall remove the legend at the Purchaser's request once the Shares may be sold "
-         "without restriction under the Securities Act.", []),
+         "{legend_reference} {legend_removal}", []),
     ]),
     ("TERMINATION", [
         ("Right to Terminate", "This Agreement may be terminated before the Closing:", [
             "by written agreement of the Company and the Purchaser;",
-            "by either party, by written notice to the other, if the Closing has not occurred by the Outside Date, unless "
-            "that party's breach of this Agreement caused the delay; or",
+            "{outside_date_termination}",
             "{cure_period}",
         ]),
         ("Effect of Termination",
-         "If this Agreement is terminated under Section 7.1, neither party has any further obligation under it, except "
-         "that Section 6.3 and Section 8 remain in effect and neither party is released from liability for a breach that "
-         "occurred before the termination.", []),
+         "{termination_effect}", []),
     ]),
     ("GENERAL PROVISIONS", [
         ("Survival",
-         "The representations and warranties in Section 3 and Section 4 survive the Closing for eighteen (18) months. The "
+         "{survival} The "
          "covenants that by their terms apply after the Closing survive until they are fully performed.", []),
         ("Notices",
          "All notices under this Agreement must be in writing and are effective when delivered by hand, by courier or by "
-         "email with confirmation of receipt. Notices to the Company must be sent to Lantern Robotics, Inc., 100 Example "
-         "Way, Wilmington, Delaware, legal@lantern.example. {purchaser_notices} A party may change its "
+         "email with confirmation of receipt. {company_notices} {purchaser_notices} A party may change its "
          "address by notice to the other party.", []),
         ("Governing Law",
          "This Agreement is governed by the Laws of the State of Delaware, without regard to its conflict of laws rules. "
@@ -325,11 +393,9 @@ SECTIONS = [
         ("Expenses",
          "Each party shall pay its own legal fees and other expenses relating to this Agreement.", []),
         ("Amendment and Waiver",
-         "This Agreement may be amended, and any of its terms waived, only in a writing signed by the Company and the "
-         "Purchaser. A delay in exercising a right is not a waiver of that right.", []),
+         "{amendment} A delay in exercising a right is not a waiver of that right.", []),
         ("Assignment",
-         "Neither party may assign this Agreement without the written consent of the other party, except that the "
-         "Purchaser may assign its rights to an Affiliate that receives Shares in accordance with Section 4.5.", []),
+         "{assignment}", []),
         ("Entire Agreement",
          "This Agreement is the entire agreement between the parties about its subject matter and replaces all earlier "
          "discussions, term sheets and understandings.", []),

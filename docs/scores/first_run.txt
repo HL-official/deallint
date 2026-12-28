@@ -1,0 +1,53 @@
+First run, 2026-12-28. Checks as of commit 1abcb7c, before any fix based on these contracts.
+
+== Held-out contracts
+spa_3.docx (42s)
+  [5.1(e)] broken_cross_reference: This refers to Section 2.7, but the document has no Section 2.7.
+  MISSED [1.1] share_count_mismatch: 12,000,000 shares
+  MISSED [8.2] party_name_mismatch: Lantern Robotics Holdings, Inc.
+spa_4.docx (43s)
+  [2.2] price_mismatch: The price per share here is $1.15, but the term sheet says $1.20.
+  [6.3] undefined_term: “Confidential Information” is used here but never defined.
+  [6.3] undefined_term: “Confidential Information” is used here but never defined.
+  MISSED [8.6] wrong_cross_reference: Section 4.4, which exists but is unrelated
+spa_5.docx (42s)
+  [6.2] number_words_mismatch: The words say “one hundred twenty” but the figures say 210. Check which one is right.
+  [8.5] inconsistent_party_term: “Buyer” is not a defined party. This agreement uses “Purchaser”.
+  MISSED [7.1(b)] closing_date_mismatch: April 15, 2027, in a second place
+spa_6.docx (28s)
+  [2.2] total_math_error: 10,000,000 shares at $1.20 is $12,000,000, not $1,200,000.
+  [6.1] board_seat_mismatch: The number of board seats here is 3, but the term sheet says 1.
+  [] unconfirmed_term: Please check the number of shares in the agreement yourself. The model's answer “10,000,000” could not be confirmed in the document.  FALSE ALARM
+  MISSED [3.4, 3.5] undefined_term: Used but never defined
+spa_7.docx (41s)
+  [Introduction] party_name_mismatch: The investor name here is Northfield Venture Fund I, L.P., but the term sheet says Northfield Ventures Fund I, L.P.
+  [7.2] broken_cross_reference: This refers to Section 9, but the document has no Section 9.
+  [8.1] number_words_mismatch: The words say “eighteen” but the figures say 16. Check which one is right.
+spa_8.docx (44s)
+  [1.1] price_mismatch: The price per share here is $1.02, but the term sheet says $1.20.
+  [3.5] inconsistent_party_term: “Seller” is not a defined party.
+  MISSED [2.4(c)] wrong_party: The Company pays the Purchaser
+spa_9.docx (41s)
+  [2.3] closing_date_mismatch: The closing date here is March 31, 2028, but the term sheet says March 31, 2027.
+  [6.1] number_words_mismatch: The words say “twenty-five” but the figures say 20. Check which one is right.
+  [6.5] undefined_term: “Registration Rights Agreement” is used here but never defined.
+spa_10.docx (38s)
+  [6.3] party_name_mismatch: The investor name here is Northfield Ventures Management, LLC, but the term sheet says Northfield Ventures Fund I, L.P.  FALSE ALARM
+  [6.4] price_mismatch: The price per share here is $0.01, but the term sheet says $1.20.  FALSE ALARM
+15 of 21 planted errors found, 3 false alarms
+
+== Original samples, used while building the checks
+spa_1.docx (45s)
+  [1.1] price_mismatch: The price per share here is $1.25, but the term sheet says $1.20.
+  [2.2] total_math_error: 10,000,000 shares at $1.20 is $12,000,000, not $11,000,000.
+  [2.3] closing_date_mismatch: The closing date here is April 30, 2027, but the term sheet says March 31, 2027.
+  [3.6] undefined_term: “Material Adverse Effect” is used here but never defined.
+  [3.9] undefined_term: “Material Adverse Effect” is used here but never defined.
+  [4.3] inconsistent_party_term: “Investor” is not a defined party. This agreement uses “Purchaser”.
+  [6.3] inconsistent_party_term: “Investor” is not a defined party. This agreement uses “Purchaser”.
+  [6.5] broken_cross_reference: This refers to Section 4.7, but the document has no Section 4.7.
+spa_2.docx (38s)
+  [6.1] board_seat_mismatch: The number of board seats here is 2, but the term sheet says 1.
+  [7.1(c)] number_words_mismatch: The words say “thirty” but the figures say 45. Check which one is right.
+  [8.2] party_name_mismatch: The investor name here is Northfield Ventures Fund II, L.P., but the term sheet says Northfield Ventures Fund I, L.P.
+9 of 9 planted errors found, 0 false alarms

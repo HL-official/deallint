@@ -183,3 +183,22 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** accepting the changes in the file before checking it, and checking the old wording.
 - **Why:** python-docx skips both versions of a tracked change, so a changed price was simply missing. Accepting the changes in the file would wipe out the lawyer's redlines in the commented copy. The new wording is what the parties would sign.
 - **Known limits:** if a tracked change joins two paragraphs, they are still read as two. In the commented copy, a comment on a sentence with a pending change covers the paragraph's unchanged text, not the exact words.
+
+## 29. Score DealLint on contracts it wasn't built with
+
+- **Picked:** eight held-out contracts with 21 errors, kept apart from the two samples used while building the checks. The first score is saved before any check is changed, and later scores are reported next to it.
+- **Rejected:** scoring only the original samples, or showing only the final score.
+- **Why:** once we have seen what was missed and fixed it, the contracts are no longer a fair test. The first score is the honest one.
+- **Limits:** the errors were written by someone who knows the checks, and every contract shares one base text and one term sheet. The score shows which errors DealLint catches, not how it copes with other lawyers' drafting.
+
+## 30. Include errors that no check looks for, and a contract with none
+
+- **Picked:** some errors DealLint has no check for, such as a reference to a real but wrong section, and one correct contract with sentences that look a little like errors.
+- **Rejected:** planting only the kinds of error DealLint checks for.
+- **Why:** a test it can't fail says nothing. A clean contract shows how often it would waste a lawyer's time.
+
+## 31. Count an error once, and only if every place is found
+
+- **Picked:** an error counts as found only when the type, section and sentence match in every place it appears. Any other finding is a false alarm.
+- **Rejected:** giving part of a point, or accepting a finding that is only close.
+- **Why:** fixing one of two places still leaves the contract wrong, and a strict rule leaves nothing to argue about.

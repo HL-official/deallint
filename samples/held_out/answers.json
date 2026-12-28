@@ -1,0 +1,277 @@
+{
+  "spa_3.docx": [
+    {
+      "id": 1,
+      "type": "share_count_mismatch",
+      "expected": "10,000,000 shares (term sheet)",
+      "found": "12,000,000 shares",
+      "locations": [
+        {
+          "section": "1.1",
+          "sentence": "“Shares” means the 12,000,000 shares of Series A Preferred Stock to be issued and sold under this Agreement, and “Share” means any one of them."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "party_name_mismatch",
+      "expected": "Lantern Robotics, Inc.",
+      "found": "Lantern Robotics Holdings, Inc.",
+      "locations": [
+        {
+          "section": "8.2",
+          "sentence": "Notices to the Company must be sent to Lantern Robotics Holdings, Inc., 100 Example Way, Wilmington, Delaware, legal@lantern.example."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "broken_cross_reference",
+      "expected": "Section 2.4",
+      "found": "Section 2.7, which does not exist",
+      "locations": [
+        {
+          "section": "5.1(e)",
+          "sentence": "the Company has made the deliveries described in Section 2.7."
+        }
+      ]
+    }
+  ],
+  "spa_4.docx": [
+    {
+      "id": 1,
+      "type": "price_mismatch",
+      "expected": "$1.20 per share (term sheet)",
+      "found": "$1.15 per Share, with a total that matches it",
+      "locations": [
+        {
+          "section": "2.2",
+          "sentence": "At the Closing, the Purchaser shall pay the Company for 10,000,000 Shares at $1.15 per Share, for a total of $11,500,000 (the “Aggregate Purchase Price”)."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "undefined_term",
+      "expected": "A definition of \"Confidential Information\"",
+      "found": "Used but never defined",
+      "locations": [
+        {
+          "section": "6.3",
+          "sentence": "The Purchaser shall keep all Confidential Information confidential and shall use it only to monitor its investment in the Company."
+        },
+        {
+          "section": "6.3",
+          "sentence": "The Purchaser may disclose Confidential Information to its partners, advisers and Affiliates who need to know it and who are bound to keep it confidential, and as required by Law."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "wrong_cross_reference",
+      "expected": "Section 4.5, the transfer restrictions",
+      "found": "Section 4.4, which exists but is unrelated",
+      "locations": [
+        {
+          "section": "8.6",
+          "sentence": "Neither party may assign this Agreement without the written consent of the other party, except that the Purchaser may assign its rights to an Affiliate that receives Shares in accordance with Section 4.4."
+        }
+      ]
+    }
+  ],
+  "spa_5.docx": [
+    {
+      "id": 1,
+      "type": "closing_date_mismatch",
+      "expected": "On or before March 31, 2027 (term sheet)",
+      "found": "April 15, 2027, in a second place",
+      "locations": [
+        {
+          "section": "7.1(b)",
+          "sentence": "by either party, by written notice to the other, if the Closing has not occurred on or before April 15, 2027, unless that party’s breach of this Agreement caused the delay; or"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "number_words_mismatch",
+      "expected": "one hundred twenty (120)",
+      "found": "one hundred twenty (210)",
+      "locations": [
+        {
+          "section": "6.2",
+          "sentence": "For as long as the Purchaser holds any Shares, the Company shall deliver to the Purchaser unaudited quarterly financial statements within forty-five (45) days after the end of each fiscal quarter, and annual financial statements within one hundred twenty (210) days after the end of each fiscal year."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "inconsistent_party_term",
+      "expected": "Purchaser",
+      "found": "Buyer",
+      "locations": [
+        {
+          "section": "8.5",
+          "sentence": "This Agreement may be amended, and any of its terms waived, only in a writing signed by the Company and the Buyer."
+        }
+      ]
+    }
+  ],
+  "spa_6.docx": [
+    {
+      "id": 1,
+      "type": "board_seat_mismatch",
+      "expected": "One board seat (term sheet)",
+      "found": "Three individuals",
+      "locations": [
+        {
+          "section": "6.1",
+          "sentence": "With effect from the Closing, the Company shall cause three individuals designated by the Purchaser to be elected to the Board."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "total_math_error",
+      "expected": "$12,000,000 (10,000,000 x $1.20)",
+      "found": "$1,200,000",
+      "locations": [
+        {
+          "section": "2.2",
+          "sentence": "At the Closing, the Purchaser shall pay the Company for 10,000,000 Shares at $1.20 per Share, for a total of $1,200,000 (the “Aggregate Purchase Price”)."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "undefined_term",
+      "expected": "A definition of \"Lien\"",
+      "found": "Used but never defined",
+      "locations": [
+        {
+          "section": "3.4",
+          "sentence": "When issued and paid for under this Agreement, the Shares will be validly issued, fully paid and nonassessable, and free of any Lien other than transfer restrictions under this Agreement and applicable securities Laws."
+        },
+        {
+          "section": "3.5",
+          "sentence": "The signing and performance of this Agreement by the Company do not violate the Certificate of Incorporation or the Company’s bylaws, breach any material contract to which the Company is a party, violate any Law that applies to the Company, or create a Lien on any of its assets."
+        }
+      ]
+    }
+  ],
+  "spa_7.docx": [
+    {
+      "id": 1,
+      "type": "party_name_mismatch",
+      "expected": "Northfield Ventures Fund I, L.P.",
+      "found": "Northfield Venture Fund I, L.P.",
+      "locations": [
+        {
+          "section": "Introduction",
+          "sentence": "This Series A Preferred Stock Purchase Agreement (this “Agreement”) is dated as of March 1, 2027, and is between Lantern Robotics, Inc., a Delaware corporation (the “Company”), and Northfield Venture Fund I, L.P., a Delaware limited partnership (the “Purchaser”)."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "number_words_mismatch",
+      "expected": "eighteen (18)",
+      "found": "eighteen (16)",
+      "locations": [
+        {
+          "section": "8.1",
+          "sentence": "The representations and warranties in Section 3 and Section 4 survive the Closing for eighteen (16) months."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "broken_cross_reference",
+      "expected": "Section 8",
+      "found": "Section 9, which does not exist",
+      "locations": [
+        {
+          "section": "7.2",
+          "sentence": "If this Agreement is terminated under Section 7.1, neither party has any further obligation under it, except that Section 6.3 and Section 9 remain in effect and neither party is released from liability for a breach that occurred before the termination."
+        }
+      ]
+    }
+  ],
+  "spa_8.docx": [
+    {
+      "id": 1,
+      "type": "price_mismatch",
+      "expected": "$1.20 per share (term sheet)",
+      "found": "$1.02 per Share",
+      "locations": [
+        {
+          "section": "1.1",
+          "sentence": "“Purchase Price” means $1.02 per Share."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "inconsistent_party_term",
+      "expected": "Company",
+      "found": "Seller",
+      "locations": [
+        {
+          "section": "3.5",
+          "sentence": "The signing and performance of this Agreement by the Seller do not violate the Certificate of Incorporation or the Company’s bylaws, breach any material contract to which the Company is a party, violate any Law that applies to the Company, or create a Lien on any of its assets."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "wrong_party",
+      "expected": "The Purchaser pays the Company",
+      "found": "The Company pays the Purchaser",
+      "locations": [
+        {
+          "section": "2.4(c)",
+          "sentence": "the Company shall deliver to the Purchaser the Aggregate Purchase Price."
+        }
+      ]
+    }
+  ],
+  "spa_9.docx": [
+    {
+      "id": 1,
+      "type": "closing_date_mismatch",
+      "expected": "On or before March 31, 2027 (term sheet)",
+      "found": "March 31, 2028",
+      "locations": [
+        {
+          "section": "2.3",
+          "sentence": "The purchase and sale of the Shares (the “Closing”) shall take place remotely, by electronic exchange of documents and signatures, on a Business Day agreed by the Company and the Purchaser that is on or before March 31, 2028 (the “Outside Date”)."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "undefined_term",
+      "expected": "A definition of \"Registration Rights Agreement\"",
+      "found": "Used but never defined",
+      "locations": [
+        {
+          "section": "6.5",
+          "sentence": "The Company shall remove the legend at the Purchaser’s request once the Shares may be sold without restriction under the Securities Act or the Registration Rights Agreement."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "number_words_mismatch",
+      "expected": "twenty-five percent (25%)",
+      "found": "twenty-five percent (20%)",
+      "locations": [
+        {
+          "section": "6.1",
+          "sentence": "These rights end when the Purchaser and its Affiliates together hold less than twenty-five percent (20%) of the Shares."
+        }
+      ]
+    }
+  ],
+  "spa_10.docx": []
+}
