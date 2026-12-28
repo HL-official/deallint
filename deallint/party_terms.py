@@ -4,20 +4,9 @@ import re
 from deallint.defined_terms import QUOTED, find_definitions
 from deallint.findings import Finding, Source, find_exact
 from deallint.text import paragraphs_with_sections, sentence_at
+from deallint.words import OPENING_WORDS, ROLES
 
-# Words that agreements use for the same side of the deal.
-ROLES = [
-    {"Purchaser", "Buyer", "Investor", "Acquirer", "Acquiror"},
-    {"Company", "Issuer", "Corporation"},
-    {"Seller", "Vendor"},
-]
 PARTY_WORD = re.compile(rf"\b({'|'.join(sorted(set().union(*ROLES)))})s?\b")
-
-# Capitalized words that can come before a party word without being part of a name.
-OPENING_WORDS = set(
-    "A After All An And Any As At Before Both By Each Either Every For From If In Neither No Nor "
-    "Of On Or Such That The This To Unless Until Upon When Where With".split()
-)
 
 
 def check_party_terms(document):

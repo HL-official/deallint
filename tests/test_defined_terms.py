@@ -58,6 +58,19 @@ class DefinedTermsTest(unittest.TestCase):
         found = undefined('"Board" means the board.', "Any Key Employee may leave.", "If Key Employees leave, tell us.")
         self.assertEqual(found, ["Key Employee", "Key Employee"])
 
+    def test_reports_single_words(self):
+        board = '"Board" means the board.'
+        found = undefined(board, "It is free of any Lien.", "Liens on its assets are listed.", "No Lien exists.")
+        self.assertEqual(found, ["Lien", "Lien", "Lien"])
+        self.assertEqual(undefined(board, '"Lien" means a pledge.', "It is free of all Liens."), [])
+
+    def test_skips_single_words_that_are_not_terms(self):
+        self.assertEqual(undefined(
+            '"Board" means the board.',
+            "No Conflict. It is a Delaware corporation and shall not close on a Saturday or a Sunday.",
+            "It files a Form D with the State, under any Rule 501 exemption, and an Investor may see a Section of it.",
+        ), [])
+
     def test_does_not_pass_a_document_it_cannot_check(self):
         with self.assertRaises(ValueError):
             undefined("Any Key Employee may leave.")

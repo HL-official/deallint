@@ -57,7 +57,7 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** treat two or more capitalized words as a contract term when a word such as "a", "any" or "the" comes before them at least once. Report it if no definition in quotes exists.
 - **Rejected:** reporting every capitalized phrase that has no definition.
 - **Why:** names such as "Lantern Robotics" and "Example Way" are capitalized too, and reporting them would bury the real issues.
-- **Not handled yet:** single-word terms such as "Investor", and terms that never have such a word in front.
+- **Not handled yet:** terms that never have such a word in front. Single-word terms were added later (decision 33).
 
 ## 10. Use a fixed list of party words
 
@@ -93,7 +93,7 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** the model reads the term sheet and the agreement. For prices and party names, code also compares every mention in the agreement with the term sheet.
 - **Rejected:** comparing only the model's one answer for each term.
 - **Why:** an agreement can contradict itself. SPA 1 states both $1.25 and $1.20, so one answer can hide the error.
-- **Not handled yet:** per-share amounts that aren't the purchase price, such as a dividend, would be flagged by mistake. So would a related company with a similar full name. Closing date, share count and board seats are still checked in one place only.
+- **Improved later:** decision 32 adds the share count and closing date, and skips dividends and related companies. Board seats are still checked in one place only.
 
 ## 15. Say so when a term could not be confirmed
 
@@ -202,3 +202,22 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** an error counts as found only when the type, section and sentence match in every place it appears. Any other finding is a false alarm.
 - **Rejected:** giving part of a point, or accepting a finding that is only close.
 - **Why:** fixing one of two places still leaves the contract wrong, and a strict rule leaves nothing to argue about.
+
+## 32. Check every mention of the share count and closing date too
+
+- **Picked:** code finds the share count where "Shares" is defined and where the Shares are priced, and every date the Closing has to meet. It uses the words just before an amount or name to skip dividends, exercise prices and related companies.
+- **Rejected:** a better prompt, and comparing every number and date in the agreement.
+- **Why:** the first score missed contradictions that the model's single answer had hidden. Comparing everything would flag unrelated numbers, such as shares already outstanding.
+- **Not handled yet:** other wordings, such as "agrees to purchase 10,000,000 shares", and other amounts per share, such as a conversion price. Board seats are still checked in one place only.
+
+## 33. Report single-word terms only with strong clues
+
+- **Picked:** report a single capitalized word that isn't defined only after a word such as "any" or "each", and never for days, months, states or words such as "Section".
+- **Rejected:** treating single words like longer terms, which also count after "the".
+- **Why:** "the State" is everywhere in contracts, and one capital letter is weak evidence. This misses some terms, but keeps false alarms down.
+
+## 34. Leave out errors that need an understanding of the deal
+
+- **Picked:** list two misses as known limits: a reference to a real but wrong section, and a sentence with the parties swapped.
+- **Rejected:** adding a rule that catches only these two planted sentences.
+- **Why:** that would raise the score without making the tool better. A real solution would have the model judge meaning, with its own test.

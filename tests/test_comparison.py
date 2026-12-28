@@ -94,6 +94,40 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual({f.found for f in found}, {"Northfield Ventures Fund II, L.P.", "Lantern Robotics, LLC"})
         self.assertTrue(all(f.message.endswith(".") and not f.message.endswith("..") for f in found))
 
+    def test_checks_every_name_even_after_a_comma(self):
+        found = compare("Send it to Lantern Robotics Holdings, Inc., in Delaware.")
+        self.assertEqual([f.found for f in found], ["Lantern Robotics Holdings, Inc."])
+
+    def test_skips_a_company_presented_as_another_one(self):
+        self.assertEqual(compare("It may tell its manager, Northfield Ventures Management, LLC, and its partners."), [])
+
+    def test_skips_other_amounts_per_share(self):
+        self.assertEqual(compare(
+            "It shall not pay any dividend above $0.01 per share.", "Each option has an exercise price of $0.40 per share."
+        ), [])
+        self.assertEqual(len(compare("It pays no dividend. The price is $1.25 per share.")), 1)
+
+    def test_checks_the_share_count_where_it_is_defined_and_priced(self):
+        found = compare(
+            "\u201cShares\u201d means the 12,000,000 shares of preferred stock, convertible into 9,000,000 shares of common stock.",
+            "The Purchaser pays for 11,000,000 Shares at $1.20 per Share.",
+            "It has 30,000,000 shares outstanding and sold 500,000 shares of common stock last year.",
+        )
+        self.assertEqual([f.found for f in found], ["12,000,000", "11,000,000"])
+
+    def test_checks_every_closing_deadline(self):
+        found = compare(
+            "The sale (the \u201cClosing\u201d) shall take place remotely, on a day that is on or before March 31, 2027.",
+            "Either party may end this if the Closing has not occurred on or before April 15, 2027, unless it caused the delay.",
+            "After the Closing, the Company shall file its report by June 30, 2027.",
+            "At the Closing, it shall deliver the accounts signed before January 5, 2027.",
+        )
+        self.assertEqual([f.found for f in found], ["April 15, 2027"])
+
+    def test_no_reminder_when_code_finds_the_share_count_itself(self):
+        unread = Term(problem="could not be confirmed")
+        self.assertEqual(compare("The Purchaser pays for 10,000,000 Shares at $1.20 per Share.", number_of_shares=unread), [])
+
     def test_asks_the_reader_to_check_unconfirmed_terms(self):
         finding = compare(board_seats=Term(problem="The model did not find this term."))[0]
         self.assertEqual(finding.type, "unconfirmed_term")

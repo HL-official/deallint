@@ -99,10 +99,14 @@ def _read_values(kind, text):
     if kind == "money":
         return [amount(match)[0] for match in MONEY.finditer(text)] or _read_values("count", text)
     if kind == "date":
-        return [datetime.strptime(" ".join(parts), "%B %d %Y").date() for parts in DATE.findall(text)]
+        return read_dates(text)
     numbers = [amount(match)[0] for match in COUNT.finditer(text)]
     words = [words_to_number(match.group()) for match in NUMBER_WORDS.finditer(text)]
     return numbers + [Decimal(number) for number in words if number is not None]
+
+
+def read_dates(text):
+    return [datetime.strptime(" ".join(parts), "%B %d %Y").date() for parts in DATE.findall(text)]
 
 
 def _contains(kind, value, sentence):
