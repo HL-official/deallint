@@ -13,7 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from deallint.checks import check_rules, check_terms
 from deallint.extraction import extract_terms
-from deallint.model import ModelError
+from deallint.model import ModelError, ask_model
 
 HOST = "127.0.0.1"  # only this computer can connect
 PORT = 8000
@@ -23,6 +23,15 @@ app = FastAPI(title="DealLint")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 _sheet_terms = {}  # term sheet fingerprint -> its terms, so each one is read by the model once
+_answers = {}  # prompt fingerprint -> the model's reply, so a second check rereads only the parts that changed
+
+
+def ask_once(prompt, schema):
+    """Ask the model, or give the same answer as last time for the same text. Kept in memory only."""
+    fingerprint = hashlib.sha256(prompt.encode()).hexdigest()
+    if fingerprint not in _answers:
+        _answers[fingerprint] = ask_model(prompt, schema)
+    return _answers[fingerprint]
 
 
 @app.get("/health")
@@ -40,7 +49,7 @@ def rules(agreement: UploadFile):
 @app.post("/check/terms")
 def terms(agreement: UploadFile, term_sheet: UploadFile):
     """Return the places where the agreement differs from the term sheet."""
-    return _reply(lambda: check_terms(_open(agreement, "agreement"), _read_sheet(term_sheet)))
+    return _reply(lambda: check_terms(_open(agreement, "agreement"), _read_sheet(term_sheet), ask_once))
 
 
 def _reply(check):

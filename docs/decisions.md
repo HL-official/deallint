@@ -254,4 +254,26 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** stop at the first exhibit after the signature page.
 - **Rejected:** reading the whole file as one agreement.
 - **Why:** exhibits are separate contracts with their own sections and definitions. One signed filing had 436,000 characters, and only 92,000 were the purchase agreement.
-- **Not handled yet:** telling the reader that the exhibits weren't checked, and reading the list of purchasers when it is in an exhibit.
+- **Exception:** the list of purchasers is read for deal terms (decision 42).
+
+## 40. Read long agreements in parts, then compare the answers
+
+- **Picked:** split the agreement between paragraphs, ask the same question of each part, then ask once more with only the paragraphs that held an answer.
+- **Rejected:** letting code choose which passages the model sees, and taking the first answer.
+- **Why:** code can overlook a passage worded in a way we didn't expect, and accuracy matters more here than speed. Different parts can give different answers, and the model can only compare them side by side. If it still can't choose, DealLint asks the reader to check.
+- **Cost:** about 40 to 50 seconds per 25,000 characters. The service remembers the answer for each part while it runs, so parts that didn't change aren't read again.
+
+## 41. Check that a value is about the right thing
+
+- **Picked:** code rejects a price that isn't per share, a share count from a sentence about authorized or outstanding shares, a board size given as the investor's seats, and labels such as "the Company" given as a name.
+- **Rejected:** trusting any value that appears in the agreement.
+- **Why:** in signed agreements the model gave real numbers with the wrong meaning, such as the total price for the price per share.
+- **Known limit:** a price written without "per share" near it is reported as not confirmed.
+
+## 42. Read the schedule of purchasers
+
+- **Picked:** include the exhibit headed "Schedule of Purchasers" or "Schedule of Investors" when looking for deal terms, and no other exhibit.
+- **Rejected:** leaving out every exhibit.
+- **Why:** agreements often say "the number of shares set forth opposite the Purchaser's name on Exhibit A", so the number is only there.
+- **Several share counts:** if the schedule lists more than one, code adds them up, and uses the total only if it matches the price per share and the largest dollar amount in the schedule. Otherwise DealLint asks the reader to check.
+- **Other exhibits:** DealLint says that they weren't checked.

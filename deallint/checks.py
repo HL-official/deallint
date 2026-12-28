@@ -6,6 +6,7 @@ from deallint.extraction import extract_terms
 from deallint.findings import Finding
 from deallint.model import ask_model
 from deallint.number_words import check_number_words
+from deallint.numbering import main_end
 from deallint.party_terms import check_party_terms
 from deallint.share_math import check_share_math
 
@@ -30,14 +31,18 @@ def check_agreement(agreement, sheet_terms, ask=ask_model):
 def check_rules(agreement):
     """Run the checks that need no model. They take less than a second."""
     findings = []
+    if main_end(agreement) < len(agreement.paragraphs):
+        findings.append(_unfinished("The exhibits after the signature page were not checked. Please check them yourself."))
     for check in RULE_CHECKS:
         try:
             findings += check(agreement)
         except ValueError as problem:  # say so, and still run the other checks
-            findings.append(Finding(
-                type="unfinished_check", section="", sentence="", found="", message=str(problem), paragraph=None,
-            ))
+            findings.append(_unfinished(str(problem)))
     return _in_order(findings)
+
+
+def _unfinished(message):
+    return Finding(type="unfinished_check", section="", sentence="", found="", message=message, paragraph=None)
 
 
 def check_terms(agreement, sheet_terms, ask=ask_model):

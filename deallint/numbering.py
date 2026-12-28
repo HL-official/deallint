@@ -19,6 +19,7 @@ from deallint.revisions import accepted_text, is_removed
 TYPED_NUMBER = re.compile(r"\s*(?:(?:Section|SECTION)\s+)?(\d{1,2}(?:\.\d{1,2})+\.?|\d{1,2}\.)(?=\s*$|\s*[\[(\u201c\"]*[A-Z])")
 TYPED_LETTER = re.compile(r"\s*\(([a-z]{1,5}|[A-Z]{1,2}|\d{1,2})\)(?=\s|[A-Z\u201c])")
 
+PURCHASERS = re.compile(r"SCHEDULE\s+OF\s+(?:PURCHASER|INVESTOR)", re.IGNORECASE)
 EXHIBIT = re.compile(r"(?:EXHIBIT|SCHEDULE|ANNEX|APPENDIX)\s+(?:[A-Z]|\d|OF\b).{0,60}$", re.IGNORECASE)  # a short line
 
 

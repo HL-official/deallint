@@ -14,6 +14,14 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual([f.type for f in findings], ["number_words_mismatch", "unfinished_check"])
         self.assertIn("references to sections cannot be checked", findings[1].message)
 
+    def test_says_that_exhibits_were_not_checked(self):
+        document = Document()
+        for text in ("1. Sale.", "IN WITNESS WHEREOF, the parties signed."):
+            document.add_paragraph(text)
+        self.assertFalse(any("exhibits" in f.message for f in check_rules(document)))
+        document.add_paragraph("EXHIBIT A")
+        self.assertTrue(any("exhibits" in f.message for f in check_rules(document)))
+
 
 if __name__ == "__main__":
     unittest.main()

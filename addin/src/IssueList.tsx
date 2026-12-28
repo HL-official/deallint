@@ -112,7 +112,7 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
     <>
       <main className="scroll" ref={list}>
         <Heading rules={rules} terms={terms} total={all.length} left={left.length} corrections={corrections} />
-        <Group title="Differs from the term sheet" check={terms} wait="Reading the deal terms. This takes about a minute.">
+        <Group title="Differs from the term sheet" check={terms} wait="Reading the deal terms. This takes about a minute, or several for a long agreement.">
           {rows(termIssues)}
         </Group>
         <Group title="Drafting" check={rules} wait="Checking the drafting.">

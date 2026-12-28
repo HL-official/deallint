@@ -53,6 +53,13 @@ class ServiceTest(unittest.TestCase):
         self.post("/check/terms")
         self.assertEqual((self.extract.call_count, self.terms.call_count), (1, 2))
 
+    def test_asks_the_model_once_for_the_same_text(self):
+        service._answers.clear()
+        with patch.object(service, "ask_model", side_effect=lambda prompt, schema: {"read": prompt}) as model:
+            self.assertEqual(service.ask_once("part 1", {}), service.ask_once("part 1", {}))
+            service.ask_once("part 2, edited", {})
+        self.assertEqual(model.call_count, 2)
+
     def test_explains_what_went_wrong(self):
         for path in ("/check/rules", "/check/terms"):
             self.assertEqual(self.post(path, b"not a Word file").status_code, 400)

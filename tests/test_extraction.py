@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from docx import Document
 
-from deallint.extraction import TERMS, extract_terms
+from deallint.extraction import PART_CHARS, TERMS, extract_terms, split_into_parts
 from deallint.model import CONTEXT, ModelError, ask_model
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
@@ -61,6 +61,102 @@ class ExtractionTest(unittest.TestCase):
         with patch("deallint.model.requests.post") as post, self.assertRaises(ModelError):
             ask_model("word " * CONTEXT, {})
         post.assert_not_called()
+
+    def test_rejects_a_value_that_is_about_something_else(self):
+        cases = {
+            "price_per_share": ("It buys 1,000 shares, no par value per share, of the Company, for a purchase price of $6,000,000.", "$6,000,000"),
+            "number_of_shares": ("37,502,000 shares of Preferred Stock are authorized.", "37,502,000"),
+            "board_seats": ("The authorized size of the Board shall be eight (8) as of the Closing.", "8"),
+            "company": ("The Company sells the shares.", "The Company"),
+            "investor": ("Each of the investors listed on Exhibit A buys shares.", "the investors listed on Exhibit A"),
+        }
+        for name, answer in cases.items():
+            with self.subTest(name):
+                document = Document()
+                document.add_paragraph(answer[0])
+                self.assertIsNone(extract(document, **{name: answer})[name].value)
+
+    def test_accepts_both_ways_to_write_a_price(self):
+        for sentence in ("The price is $1.20 per share.", "Price per share: $1.20"):
+            document = Document()
+            document.add_paragraph(sentence)
+            self.assertEqual(extract(document, price_per_share=(sentence, "$1.20"))["price_per_share"].value, Decimal("1.20"))
+
+    def shares_in_schedule(self, *cells):
+        document = Document()
+        for text in ("The price is $10.00 per share.", "IN WITNESS WHEREOF, they signed.", "SCHEDULE OF PURCHASERS", *cells):
+            document.add_paragraph(text)
+        return extract(
+            document, price_per_share=("The price is $10.00 per share.", "$10.00"), number_of_shares=("9,000,000", "9,000,000"),
+        )["number_of_shares"]
+
+    def test_adds_up_the_schedule_of_purchasers(self):
+        for paid in (("$", "100,000,000.00"), ("$100,000,000",)):
+            self.assertEqual(self.shares_in_schedule("9,000,000", "1,000,000", *paid).value, 10_000_000)
+        with_total_row = self.shares_in_schedule("9,000,000", "1,000,000", "10,000,000", "$100,000,000")
+        self.assertEqual(with_total_row.value, 10_000_000)
+
+    def test_does_not_guess_a_total_that_does_not_match_the_price(self):
+        self.assertIn("several numbers", self.shares_in_schedule("9,000,000", "1,000,000", "$70,000,000").problem)
+        self.assertEqual(self.shares_in_schedule("9,000,000").value, 9_000_000)
+
+
+FILLER = "The Company keeps its records in good order. " * 200  # about 9,000 characters
+PRICE = "The price is {} per share."
+
+
+class LongDocumentTest(unittest.TestCase):
+    def read(self, answer, *texts):
+        """Read a long agreement. answer(prompt) gives the model's price, and the prompts are recorded."""
+        document = Document()
+        for text in texts:
+            document.add_paragraph(text)
+        self.prompts = []
+
+        def ask(prompt, schema):
+            self.prompts.append(prompt)
+            value = answer(prompt)
+            reply = {name: {"sentence": "", "value": ""} for name in TERMS}
+            return reply | {"price_per_share": {"sentence": PRICE.format(value), "value": value}} if value else reply
+
+        return extract_terms(document, ask)["price_per_share"]
+
+    def test_every_paragraph_is_read_once_and_every_request_fits(self):
+        lines = [(n, "1", "x" * 7_000) for n in range(10)]
+        parts = split_into_parts(lines)
+        self.assertEqual([line for part in parts for line in part], lines)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(sum(len(text) + 1 for *_, text in part) <= PART_CHARS for part in parts))
+
+    def test_short_documents_are_read_once(self):
+        self.read(lambda prompt: "", PRICE.format("$1.20"))
+        self.assertEqual(len(self.prompts), 1)
+
+    def test_finds_a_term_at_the_end(self):
+        term = self.read(lambda prompt: "$1.20" if "$1.20" in prompt else "", *[FILLER] * 5, PRICE.format("$1.20"))
+        self.assertEqual((term.value, term.paragraph), (Decimal("1.20"), 5))
+
+    def test_compares_the_answers_from_different_parts(self):
+        def answer(prompt):
+            if "$9.00" in prompt and "$1.20" in prompt:
+                return "$1.20"  # with both in front of it, the model can tell them apart
+            return "$9.00" if "$9.00" in prompt else "$1.20" if "$1.20" in prompt else ""
+
+        term = self.read(answer, PRICE.format("$9.00"), *[FILLER] * 5, PRICE.format("$1.20"))
+        self.assertEqual(term.value, Decimal("1.20"))
+        self.assertLess(len(self.prompts[-1]), 3_000)  # the last request holds only the two candidates
+
+    def test_does_not_choose_when_the_last_answer_is_missing(self):
+        def answer(prompt):
+            found = [price for price in ("$9.00", "$1.20") if price in prompt]
+            return found[0] if len(found) == 1 else ""
+
+        term = self.read(answer, PRICE.format("$9.00"), *[FILLER] * 5, PRICE.format("$1.20"))
+        self.assertIsNone(term.value)
+        self.assertIn("more than one value", term.problem)
+
+    def test_reports_a_term_that_no_part_has(self):
+        self.assertIn("did not find", self.read(lambda prompt: "", *[FILLER] * 5).problem)
 
 
 if __name__ == "__main__":
