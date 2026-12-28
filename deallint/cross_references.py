@@ -11,20 +11,27 @@ REFERENCE = re.compile(
     rf"|\bSection\s+{NUMBER}",
     re.IGNORECASE,
 )
-# "Section 4(a)(2) of the Securities Act" is a section of a law, not of this document.
-OTHER_DOCUMENT = re.compile(r"\s+(?:of|under)\s+the\s+(?!Agreement\b)")
+# Sections of a law, not of this document: "Section 4(a)(2) of the Securities Act", "Code Section 1202",
+# "Section 409A" and "Section 1320a-7".
+LAW_AFTER = re.compile(r"(?:\([A-Za-z0-9]+\))*(?:[A-Za-z0-9]|-\d|\s+of\s+(?!this\b|the\s+Agreement\b)|\s+under\s+the\s+(?!Agreement\b)|(?:\s+or\s+[\d()a-z]+)?\s+thereof\b)")
+LAW_BEFORE = re.compile(r"(?:\b(?:Code|Act|Regulations?|Rules?|Law|Title)|U\.?S\.?C\.?|C\.?F\.?R\.?)\s*[\[(]?$")
+FAR_BEYOND = 10  # "Section 1202" cannot mean a contract with 6 sections
 
 
 def check_cross_references(document):
     """Return a Finding for each reference to a section that does not exist."""
-    existing = {p.reference for p in read_numbers(document)}
+    numbered = read_numbers(document)
+    existing = {p.reference: p.text for p in numbered}
+    last = max((int(n.group()) for n in (re.match(r"\d+", p.reference) for p in numbered) if n), default=0)
     findings = []
 
     for index, section, text in paragraphs_with_sections(document):
         for number, position in find_references(text):
             if not existing:
-                raise ValueError("No automatic section numbers found, so references cannot be checked.")
-            if number not in existing:
+                raise ValueError("No section numbers found, so references to sections cannot be checked.")
+            if int(re.match(r"\d+", number).group()) > last + FAR_BEYOND:
+                continue
+            if number not in existing and not _is_inside(number, existing):
                 findings.append(Finding(
                     type="broken_cross_reference",
                     section=section,
@@ -36,11 +43,22 @@ def check_cross_references(document):
     return findings
 
 
+def _is_inside(number, existing):
+    """True for "2.4(a)(ii)" if the text of 2.4(a) has "(ii)" in the middle of a sentence."""
+    marks = re.findall(r"\([a-z0-9]+\)", number)
+    for count in range(1, len(marks) + 1):
+        inside = marks[-count:]
+        parent = number.removesuffix("".join(inside))
+        if parent in existing:
+            return all(mark in existing[parent] for mark in inside)
+    return False
+
+
 def find_references(text):
     """Return (section number, position) for each reference to this document."""
     references = []
     for match in REFERENCE.finditer(text):
-        if OTHER_DOCUMENT.match(text, match.end()):
+        if LAW_AFTER.match(text, match.end()) or LAW_BEFORE.search(text[:match.start()]):
             continue
         for number in re.finditer(NUMBER, match.group()):
             references.append((number.group(), match.start() + number.start()))

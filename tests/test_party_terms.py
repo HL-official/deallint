@@ -65,6 +65,11 @@ class PartyTermsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             check("The Investor shall pay.")
 
+    def test_accepts_the_word_in_a_possessive_name(self):
+        document = Document()
+        document.add_paragraph("Acme (the \u201cPurchaser\u201d) signs the Investors\u2019 Rights Agreement.")
+        self.assertEqual(check_party_terms(document), [])
+
 
 if __name__ == "__main__":
     unittest.main()

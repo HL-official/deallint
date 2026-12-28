@@ -221,3 +221,37 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** list two misses as known limits: a reference to a real but wrong section, and a sentence with the parties swapped.
 - **Rejected:** adding a rule that catches only these two planted sentences.
 - **Why:** that would raise the score without making the tool better. A real solution would have the model judge meaning, with its own test.
+
+## 35. Test on real agreements, and break them on purpose
+
+- **Picked:** run the checks on published agreements (two templates and four signed deals, from law firms and SEC filings) and count false alarms. Then delete definitions and break references in the same files, and count what is still caught. Four other agreements stay unread for the final test.
+- **Rejected:** counting false alarms alone.
+- **Why:** a check can become quiet by becoming blind. This showed that two new rules hid real terms, such as "Balance Sheet Date", and both were tightened.
+- **Result:** on the five agreements with section numbers, all 133 broken references were caught, and 36 of 59 deleted definitions. Most of the other terms are single words or short forms, such as "Closing" or "FDA".
+- **Limit:** the agreements themselves aren't in this repository, because they belong to others.
+
+## 36. Recognize names that need no definition
+
+- **Picked:** skip laws and public bodies by the kind of word in their name, such as Act or Commission. Also skip job titles, headings, the agreement's own name, and documents it attaches or explains in place.
+- **Rejected:** a long list of every law and agency.
+- **Why:** real agreements mention dozens of laws, and most false alarms came from them. A list would never be complete.
+- **Known limits:** a term that ends in a word like "Code" or "Act" is never reported, and neither is one used without a word such as "the" or "any" in front.
+
+## 37. Read section numbers that are typed as text
+
+- **Picked:** read "4.2" or "(c)" at the start of a paragraph, and accept it only if it fits the order so far. Lists that restart, tables of contents and "ARTICLE IV" with "Section 4.2" also work.
+- **Rejected:** treating every number at the start of a paragraph as a section.
+- **Why:** addresses and amounts can start a line too. "(i)" is a letter after "(h)" and a roman number after "(a)", so only the order can tell.
+
+## 38. One check that cannot run doesn't stop the others
+
+- **Picked:** show a note that names the check that couldn't run, next to the results of the others.
+- **Rejected:** stopping the whole check, which happened before with agreements that have no section numbers.
+- **Why:** the other results are still useful, and the note keeps the gap visible.
+
+## 39. Check the agreement, not its exhibits
+
+- **Picked:** stop at the first exhibit after the signature page.
+- **Rejected:** reading the whole file as one agreement.
+- **Why:** exhibits are separate contracts with their own sections and definitions. One signed filing had 436,000 characters, and only 92,000 were the purchase agreement.
+- **Not handled yet:** telling the reader that the exhibits weren't checked, and reading the list of purchasers when it is in an exhibit.

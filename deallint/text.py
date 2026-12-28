@@ -3,7 +3,7 @@ import re
 
 from docx.table import Table
 
-from deallint.numbering import read_numbers
+from deallint.numbering import main_end, read_numbers
 from deallint.revisions import accepted_text, is_removed_row
 
 # A sentence ends at . ? or ! before a capital letter, but not after these abbreviations.
@@ -11,16 +11,17 @@ SENTENCE_END = re.compile(r"(?<!\bInc)(?<!\bL\.P)(?<!\bCorp)(?<!\bLtd)(?<!\bNo)[
 
 
 def paragraphs_with_sections(document):
-    """Yield (paragraph index, section it belongs to, text) for the whole document."""
+    """Yield (paragraph index, section it belongs to, text) for each paragraph up to the exhibits."""
+    end = main_end(document)
     numbered = {p.index: p.reference for p in read_numbers(document)}
     section = "Introduction"  # until the first numbered paragraph
-    for index, paragraph in enumerate(document.paragraphs):
+    for index, paragraph in enumerate(document.paragraphs[:end]):
         section = numbered.get(index, section)
         yield index, section, accepted_text(paragraph)
 
 
 def document_lines(document):
-    """Yield (paragraph index, section, text) for each paragraph and table row, in order."""
+    """Yield (paragraph index, section, text) for each paragraph and table row up to the exhibits, in order."""
     paragraphs = paragraphs_with_sections(document)
     section = "Introduction"
     for block in document.iter_inner_content():
@@ -29,7 +30,9 @@ def document_lines(document):
                 if not is_removed_row(row):
                     yield None, section, ": ".join(_cell_text(cell) for cell in row.cells)
         else:
-            index, section, text = next(paragraphs)
+            index, section, text = next(paragraphs, (None, "", None))
+            if text is None:
+                return
             if text.strip():
                 yield index, section, text
 

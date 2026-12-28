@@ -20,6 +20,7 @@ ALWAYS_CAPITALIZED = set(
     "Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho "
     "Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota "
     "Mississippi Missouri Montana Nebraska Nevada Ohio Oklahoma Oregon Pennsylvania Tennessee Texas Utah "
-    "Vermont Virginia Washington Wisconsin Wyoming American British Canadian European "
+    "Vermont Virginia Washington Wisconsin Wyoming Federal American British Canadian European "
+    "Ontario Quebec Alberta "
     "Section Article Exhibit Schedule Annex Appendix Form Rule Regulation Internet".split()
 )

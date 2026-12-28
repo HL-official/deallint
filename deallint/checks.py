@@ -3,6 +3,7 @@ from deallint.comparison import compare_terms
 from deallint.cross_references import check_cross_references
 from deallint.defined_terms import check_undefined_terms
 from deallint.extraction import extract_terms
+from deallint.findings import Finding
 from deallint.model import ask_model
 from deallint.number_words import check_number_words
 from deallint.party_terms import check_party_terms
@@ -28,7 +29,15 @@ def check_agreement(agreement, sheet_terms, ask=ask_model):
 
 def check_rules(agreement):
     """Run the checks that need no model. They take less than a second."""
-    return _in_order([finding for check in RULE_CHECKS for finding in check(agreement)])
+    findings = []
+    for check in RULE_CHECKS:
+        try:
+            findings += check(agreement)
+        except ValueError as problem:  # say so, and still run the other checks
+            findings.append(Finding(
+                type="unfinished_check", section="", sentence="", found="", message=str(problem), paragraph=None,
+            ))
+    return _in_order(findings)
 
 
 def check_terms(agreement, sheet_terms, ask=ask_model):

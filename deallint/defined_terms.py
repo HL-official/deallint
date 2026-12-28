@@ -5,9 +5,9 @@ from deallint.findings import Finding
 from deallint.text import paragraphs_with_sections, sentence_at
 from deallint.words import ALWAYS_CAPITALIZED, OPENING_WORDS, ROLES
 
-QUOTED = re.compile(r"[\u201c\"]([A-Z][^\u201c\u201d\"]*?)[,.]?[\u201d\"]")  # definitions put the term in quotes
+QUOTED = re.compile(r"[\u201c\"]\s*([A-Z][^\u201c\u201d\"]*?)[,.]?\s*[\u201d\"]")  # definitions put the term in quotes
 
-WORD = r"[A-Z][A-Za-z]*(?:-[A-Za-z]+)*"
+WORD = r"[A-Z][A-Za-z]*(?:-[A-Za-z]+)*(?:(?<=s)['\u2019](?=\s+[A-Z]))?"  # also "Investors'" in "Investors' Rights Agreement"
 PHRASE = rf"{WORD}(?:\s+(?:of\s+)?{WORD})+"  # two or more capitalized words
 # "a Material Adverse Effect" is a term. Names such as "Lantern Robotics" have no such word before them.
 # A capital "A" counts only at the start of a sentence, so the "A" in "Series A Preferred Stock" does not.
@@ -22,8 +22,29 @@ NOT_TERMS = ALWAYS_CAPITALIZED.union(*ROLES)  # party words have their own check
 
 # Names that do follow "the" but need no definition.
 KNOWN_NAMES = re.compile(
-    r"United States|States? of [A-Z]\w+(?: [A-Z]\w+)?|Secretary of State|Internal Revenue (?:Code|Service)|Series [A-Z]|Form [A-Z]"
+    r"(?:United States|States? of [A-Z]|District of [A-Z]|City of [A-Z]|European Union|United Kingdom|United Nations|(?:Northern|Southern|Eastern|Western) District|Secretary of State|Internal Revenue (?:Code|Service)).*"
+    r"|Series [A-Z]|Form [A-Z]|Article \w+|British Columbia|Board of Directors|(?:Chief|Vice|Executive|General|Assistant)(?: [A-Z]\w+)* (?:Officer|President|Counsel|Secretary)"
 )
+# Laws and public bodies need no definition: "Resource Conservation and Recovery Act".
+PUBLIC_NAME = re.compile(
+    r"\b(?:Act|Code|Law|Regulations?|Commission|Administration|Agency|Bureau|Court|Department|Treasury|"
+    r"Association|Standards Board|Exchange|Nasdaq|NYSE|Initiative|Convention|Treaty|Office of|List of)\b"
+)
+# A name that goes on after "and", "in" or a comma. "and the" starts a new name, so it stops there.
+LONG_NAME = re.compile(rf"{WORD}(?:(?:,?\s+(?:and|of|in|for|on)|,)?\s+{WORD})*")
+# What follows shows that the name is explained: "Voting Agreement attached as Exhibit C", "Lease (the "Lease")", "Report on Form 8-K",
+# "Deemed Liquidation Event (as defined in the Certificate)".
+EXPLAINED = re.compile(
+    r"(?:\s+of\s+\d{4})?(?:,?\s+as\s+amended)?,?\s*\((?:(?:the|this|each|an?)\s+)?[\u201c\"]"
+    r"|,?\s+(?:(?:is|are)\s+)?(?:attached|in\s+(?:substantially\s+)?the\s+form)\b"
+    r"|,?\s+(?:Inc|LLC|L\.L\.C|L\.?P|Ltd|Corp)\b"  # a company's name
+    r"|,?\s+(?:dated|on\s+(?:[A-Z]+\s+)?Form)\b"
+    r"|,?\s*\(?\s*as\s+(?:such\s+term\s+is\s+)?defined\s+(?:in|by|under)\b"
+)
+# The name of the agreement itself: "This Stock Purchase Agreement (this "Agreement")".
+OWN_NAME = re.compile(r"(.{0,200})\((?:this|the)\s+[\u201c\"]\s*Agreement", re.IGNORECASE | re.DOTALL)
+# "3.6 No Public Market." is a heading: every main word has a capital.
+HEADING = re.compile(rf"\s*(?:(?:Section\s+)?[\d.]*\d\.?|\([a-z]+\))?\s*{WORD}(?:[,;]?\s+(?:{WORD}|and|or|of|the|for|to|in|on|at|from|with|by|as|a|an))*\s*(?:[.:]|$)")
 
 
 def check_undefined_terms(document):
@@ -33,15 +54,19 @@ def check_undefined_terms(document):
     if not defined:
         raise ValueError("No definitions found, so defined terms cannot be checked.")
 
-    title = next((text for _, _, text in paragraphs if text.strip()), "")
+    titles = [next((text for _, _, text in paragraphs if text.strip()), "")]
+    titles += [match.group(1) for _, _, text in paragraphs for match in OWN_NAME.finditer(text)]
+    explained = _explained_names(paragraphs)
     undefined = {}  # singular form -> the words as first written
     for _, _, text in paragraphs:
-        for match in TERM.finditer(text):
+        body = _after_heading(text)
+        for match in TERM.finditer(text, body):
             phrase = match.group(1)
-            is_name = KNOWN_NAMES.fullmatch(phrase) or phrase.lower() == title.strip().lower()
-            if not is_name and not _is_defined(phrase, defined):
+            if _is_name(text, match.start(1), phrase, titles, defined) or _singular(phrase) in explained:
+                continue
+            if not _is_defined(phrase, defined):
                 undefined.setdefault(_singular(phrase), phrase)
-        for match in SINGLE_TERM.finditer(text):
+        for match in SINGLE_TERM.finditer(text, body):
             word = match.group(1)
             if not {word, _singular(word)} & NOT_TERMS and not _is_defined(word, defined):
                 undefined.setdefault(_singular(word), word)
@@ -49,7 +74,7 @@ def check_undefined_terms(document):
     findings = []
     for term, phrase in undefined.items():
         for index, section, text in paragraphs:
-            for sentence in _sentences_using(term, text, defined):
+            for sentence in _sentences_using(term, text, defined, titles):
                 findings.append(Finding(
                     type="undefined_term",
                     section=section,
@@ -66,11 +91,41 @@ def find_definitions(texts):
     return {_singular(match.group(1)) for text in texts for match in QUOTED.finditer(text)}
 
 
-def _sentences_using(term, text, defined):
+def _after_heading(text):
+    """Return where the text starts after a heading, or 0 if it has none."""
+    match = HEADING.match(text[:120])
+    # Without a full stop, a long line may only be cut off.
+    return match.end() if match and (len(text) <= 120 or match.group().rstrip()[-1] in ".:") else 0
+
+
+def _is_name(text, start, phrase, titles, defined):
+    """True for laws, public bodies, job titles, related documents that are defined, and the agreement's own name."""
+    if KNOWN_NAMES.fullmatch(phrase) or phrase.isupper():
+        return True
+    if phrase.endswith("Agreement") and any(phrase.lower() in title.lower() for title in titles):
+        return True
+    whole = LONG_NAME.match(text, start).group()
+    return bool(PUBLIC_NAME.search(whole)) or _is_defined(whole, defined)
+
+
+def _explained_names(paragraphs):
+    """Return the names that the agreement explains where it uses them, without the usual definition."""
+    return {
+        _singular(match.group())
+        for _, _, text in paragraphs
+        for match in re.finditer(PHRASE, text)
+        if EXPLAINED.match(text, match.end())
+    }
+
+
+def _sentences_using(term, text, defined, titles):
     """Return each sentence that uses the term, even without "a" or "the" in front."""
     sentences = {}  # a dict keeps the order and drops repeats
     single = " " not in term
-    for match in re.finditer(rf"{PHRASE}|{WORD}" if single else PHRASE, text):
+    body = _after_heading(text)
+    for match in re.compile(rf"{PHRASE}|{WORD}" if single else PHRASE).finditer(text, body):
+        if not single and _is_name(text, match.start(), match.group(), titles, defined):
+            continue
         words = _singular(match.group())  # may start with another capital, as in "If Key Employee"
         if single and " ".join(w for w in words.split() if w not in OPENING_WORDS) != term:
             continue  # part of a longer name, such as "Tax Lien"
@@ -84,15 +139,17 @@ def _is_defined(phrase, defined):
     rest = _singular(phrase)
     for term in sorted(defined, key=len, reverse=True):  # longest first
         rest = re.sub(rf"\b{re.escape(term)}\b", " ", rest)
-    return not re.sub(r"\bof\b", "", rest).strip()
+    return not re.sub(r"\b(?:of|and)\b|,", "", rest).strip()
 
 
 def _singular(phrase):
     """Make "Business Days" and "Business Day" compare as equal."""
     words = []
-    for word in phrase.split():
+    for word in re.sub(r"['\u2019](?=\s|$)", "", phrase).split():
         if word.endswith("ies"):
             word = word[:-3] + "y"
+        elif word.endswith(("sses", "xes", "ches", "shes")):
+            word = word[:-2]
         elif word.endswith("s") and not word.endswith("ss"):
             word = word[:-1]
         words.append(word)

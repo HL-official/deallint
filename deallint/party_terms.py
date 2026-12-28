@@ -40,8 +40,8 @@ def check_party_terms(document):
 
 
 def _is_part_of_name(text, match):
-    """True for "Investor" in "Investor Rights Agreement" or "Accredited Investor"."""
-    if re.match(r"\s+[A-Z]", text[match.end():]):
+    """True for "Investor" in "Investors' Rights Agreement" or "Accredited Investor"."""
+    if re.match(r"(?:['\u2019]s?)?\s+[A-Z]", text[match.end():]):
         return True
     before = re.search(r"([A-Z][A-Za-z]*)\s+$", text[:match.start()])
     return before is not None and before.group(1) not in OPENING_WORDS
