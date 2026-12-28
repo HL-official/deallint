@@ -3,6 +3,7 @@ import { makeChange } from "./change";
 import { excerpt, groupFindings, type Issue } from "./issues";
 import { jumpTo } from "./jump";
 import type { Finding } from "./service";
+import { undoChange } from "./undo";
 
 /** One of the two checks: still running, finished or failed. */
 export type Check = { status: "reading" } | { status: "done"; findings: Finding[] } | { status: "failed"; message: string };
@@ -29,6 +30,9 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
   const ruleIssues = rules.status === "done" ? groupFindings(rules.findings) : [];
   const all = [...termIssues, ...ruleIssues];
   const left = all.filter((issue) => !decisions[issue.id]);
+  const corrections = all
+    .filter((issue) => decisions[issue.id] === "changed")
+    .reduce((sum, issue) => sum + issue.places.length, 0);
   const open = left.find((issue) => issue.id === current?.id);
 
   async function show(issue: Issue, place = 0) {
@@ -45,22 +49,28 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
     setCurrent((now) => (now?.id === issue.id ? { ...now, problem } : now));
   }
 
-  async function change(issue: Issue) {
-    if (busy.current) return; // a second click must not change the words twice
+  /** Run one edit at a time, so a second click cannot edit the agreement twice. */
+  async function edit(issue: Issue, work: () => Promise<void>) {
+    if (busy.current) return;
     busy.current = true;
     setChanging(true);
     try {
-      const result = await makeChange(issue.places);
-      if (result === "changed") settle(issue, "changed");
-      else if (result === "untracked") report(issue, "Word would not turn on Track Changes, so DealLint changed nothing. The document may be protected.");
-      else report(issue, "DealLint could not tell exactly which words to change, so it changed nothing.");
+      await work();
     } catch {
-      report(issue, "Word reported an error during this change. Check these words in the agreement.");
+      report(issue, "Word reported an error. Check these words in the agreement.");
     } finally {
       busy.current = false;
       setChanging(false);
     }
   }
+
+  const change = (issue: Issue) =>
+    edit(issue, async () => {
+      const result = await makeChange(issue.places);
+      if (result === "changed") settle(issue, "changed");
+      else if (result === "untracked") report(issue, "Word would not turn on Track Changes, so DealLint changed nothing. The document may be protected.");
+      else report(issue, "DealLint could not tell exactly which words to change, so it changed nothing.");
+    });
 
   function settle(issue: Issue, decision: Decision) {
     const next = left[left.indexOf(issue) + 1] ?? left.find((other) => other !== issue);
@@ -70,6 +80,15 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
   }
 
   function undo(issue: Issue) {
+    if (decisions[issue.id] === "skipped") return reopen(issue);
+    setCurrent({ id: issue.id, place: 0 }); // so a problem shows under this issue
+    edit(issue, async () => {
+      if (await undoChange(issue.places)) reopen(issue);
+      else report(issue, "DealLint left this alone, because its change was accepted or edited in Word. Change it there if you need to.");
+    });
+  }
+
+  function reopen(issue: Issue) {
     setDecisions(({ [issue.id]: _, ...rest }) => rest);
     show(issue);
   }
@@ -81,7 +100,9 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
         key={issue.id}
         issue={issue}
         current={issue === open ? current : null}
+        problem={issue.id === current?.id ? current.problem : undefined}
         decision={decisions[issue.id]}
+        busy={changing}
         onShow={(place) => show(issue, place)}
         onUndo={() => undo(issue)}
       />
@@ -90,7 +111,7 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
   return (
     <>
       <main className="scroll" ref={list}>
-        <Heading rules={rules} terms={terms} total={all.length} left={left.length} />
+        <Heading rules={rules} terms={terms} total={all.length} left={left.length} corrections={corrections} />
         <Group title="Differs from the term sheet" check={terms} wait="Reading the deal terms. This takes about a minute.">
           {rows(termIssues)}
         </Group>
@@ -120,7 +141,8 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
   );
 }
 
-function Heading({ rules, terms, total, left }: { rules: Check; terms: Check; total: number; left: number }) {
+function Heading(props: { rules: Check; terms: Check; total: number; left: number; corrections: number }) {
+  const { rules, terms, total, left, corrections } = props;
   const count = `${left} ${left === 1 ? "issue" : "issues"}`;
   let title = `${count} to review`;
   // Never suggest the agreement is clean when part of it was not checked.
@@ -128,7 +150,15 @@ function Heading({ rules, terms, total, left }: { rules: Check; terms: Check; to
   else if (rules.status === "reading" || terms.status === "reading") title = `${count} so far`;
   else if (total === 0) title = "No issues found";
   else if (left === 0) title = "Every issue reviewed";
-  return <h2 className="count" aria-live="polite">{title}</h2>;
+  const summary = corrections
+    ? `${corrections} ${corrections === 1 ? "correction is" : "corrections are"} marked as tracked changes. Accept or reject them in Word’s Review tab.`
+    : "You made no changes to the agreement.";
+  return (
+    <div className="count" aria-live="polite">
+      <h2>{title}</h2>
+      {total > 0 && left === 0 && <p>{summary}</p>}
+    </div>
+  );
 }
 
 function Group(props: { title: string; check: Check; wait: string; children: React.ReactNode[] }) {
@@ -152,11 +182,13 @@ function Group(props: { title: string; check: Check; wait: string; children: Rea
 function Row(props: {
   issue: Issue;
   current: Current | null;
+  problem?: string;
   decision?: Decision;
+  busy: boolean;
   onShow: (place: number) => void;
   onUndo: () => void;
 }) {
-  const { issue, current, decision, onShow, onUndo } = props;
+  const { issue, current, problem, decision, busy, onShow, onUndo } = props;
   const row = useRef<HTMLDivElement>(null);
   const isOpen = current !== null;
   useLayoutEffect(() => {
@@ -183,9 +215,12 @@ function Row(props: {
         )}
       </div>
       {decision ? (
-        <div className="settledline">
-          <span>{decision === "changed" ? `Changed to ${fix}` : `Skipped ${name}`}</span>
-          {decision === "skipped" && <button onClick={onUndo}>Undo</button>}
+        <div>
+          <div className="settledline">
+            <span>{decision === "changed" ? `Changed to ${fix}` : `Skipped ${name}`}</span>
+            <button disabled={busy} onClick={onUndo}>Undo</button>
+          </div>
+          {problem && <p className="problem" role="alert">{problem}</p>}
         </div>
       ) : (
         <div>
@@ -208,7 +243,7 @@ function Row(props: {
               })}
             </dl>
           )}
-          {current?.problem && <p className="problem" role="alert">{current.problem}</p>}
+          {problem && <p className="problem" role="alert">{problem}</p>}
         </div>
       )}
     </div>

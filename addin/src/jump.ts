@@ -17,6 +17,7 @@ export async function jumpTo(finding: Finding): Promise<boolean> {
 }
 
 export interface Place {
+  index: number; // the paragraph's position in the document
   paragraph: Word.Paragraph;
   words: Word.Range | null; // the exact words, if they can be found
   onlyMatch: boolean; // true if the words appear once in the finding's sentence
@@ -49,15 +50,15 @@ export async function locate(context: Word.RequestContext, findings: Finding[]):
     // ^ is a code in Word's search, so it has to be doubled.
     const matches = spot && paragraph.search(finding.found.replaceAll("^", "^^"), { matchCase: true });
     matches?.load("items/text");
-    return { paragraph, spot, matches };
+    return { index, paragraph, spot, matches };
   });
   await context.sync();
 
   return places.map((place) => {
     if (!place) return null;
-    const { paragraph, spot, matches } = place;
+    const { index, paragraph, spot, matches } = place;
     const words = spot && matches?.items.length === spot.count ? matches.items[spot.which] : null;
-    return { paragraph, words, onlyMatch: spot?.onlyMatch ?? false };
+    return { index, paragraph, words, onlyMatch: spot?.onlyMatch ?? false };
   });
 }
 

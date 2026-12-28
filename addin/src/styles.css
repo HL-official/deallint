@@ -69,8 +69,9 @@ body {
 }
 
 .start, .count { padding: 14px 10px 6px; }
-.start h2, .count { font: 400 25px/1.2 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
-.start p { color: var(--muted); margin: 8px 0 22px; }
+.start h2, .count h2 { font: 400 25px/1.2 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+.start p, .count p { color: var(--muted); margin: 8px 0 22px; }
+.count p { margin-bottom: 8px; }
 
 .file {
   position: relative;

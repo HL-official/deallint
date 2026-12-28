@@ -170,3 +170,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** editing the text directly, and replacing every match in the sentence.
 - **Why:** the lawyer must be able to see and reject each change. A second "Investor" in a sentence may be part of a name, such as "Investor Rights Agreement". If Word won't turn on Track Changes, for example in a protected document, DealLint doesn't edit at all.
 - **Not handled yet:** the Python checks can't read text inside tracked changes, so a second check misreads a changed sentence until the change is accepted or rejected.
+
+## 27. Undo rejects only DealLint's own tracked changes
+
+- **Picked:** look in the issue's paragraphs for DealLint's exact pair, the deleted wrong words and the added fix, and reject only those. If the numbers don't match, reject nothing and say so.
+- **Rejected:** Word's general undo, and rejecting every change in the paragraph.
+- **Why:** a lawyer may have made other edits since, and theirs must stay. If the change was already rejected in Word, the issue simply opens again.
+- **Known limit:** if someone else made exactly the same change in the same paragraph, DealLint can't tell the two apart, so it leaves both.
