@@ -169,7 +169,6 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** turn on Track Changes, replace only the wrong words, then restore Word's setting. All places are found before any is changed. If one is missing, or the words appear twice in the issue's sentence, nothing is changed.
 - **Rejected:** editing the text directly, and replacing every match in the sentence.
 - **Why:** the lawyer must be able to see and reject each change. A second "Investor" in a sentence may be part of a name, such as "Investor Rights Agreement". If Word won't turn on Track Changes, for example in a protected document, DealLint doesn't edit at all.
-- **Not handled yet:** the Python checks can't read text inside tracked changes, so a second check misreads a changed sentence until the change is accepted or rejected.
 
 ## 27. Undo rejects only DealLint's own tracked changes
 
@@ -177,3 +176,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** Word's general undo, and rejecting every change in the paragraph.
 - **Why:** a lawyer may have made other edits since, and theirs must stay. If the change was already rejected in Word, the issue simply opens again.
 - **Known limit:** if someone else made exactly the same change in the same paragraph, DealLint can't tell the two apart, so it leaves both.
+
+## 28. Read tracked changes as if they were accepted
+
+- **Picked:** the checks read inserted text, leave out deleted text, and skip deleted sections and table rows when numbering. The document itself is never altered.
+- **Rejected:** accepting the changes in the file before checking it, and checking the old wording.
+- **Why:** python-docx skips both versions of a tracked change, so a changed price was simply missing. Accepting the changes in the file would wipe out the lawyer's redlines in the commented copy. The new wording is what the parties would sign.
+- **Known limits:** if a tracked change joins two paragraphs, they are still read as two. In the commented copy, a comment on a sentence with a pending change covers the paragraph's unchanged text, not the exact words.

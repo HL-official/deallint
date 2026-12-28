@@ -19,6 +19,7 @@ export async function jumpTo(finding: Finding): Promise<boolean> {
 export interface Place {
   index: number; // the paragraph's position in the document
   paragraph: Word.Paragraph;
+  text: string; // the version of the paragraph's text that holds the finding's sentence
   words: Word.Range | null; // the exact words, if they can be found
   onlyMatch: boolean; // true if the words appear once in the finding's sentence
 }
@@ -29,36 +30,43 @@ export async function locate(context: Word.RequestContext, findings: Finding[]):
   paragraphs.load("items/text,items/tableNestingLevel");
   await context.sync(); // Word only fills in what we asked for when we sync
   const inTable = paragraphs.items.map((item) => item.tableNestingLevel > 0);
-  let texts = paragraphs.items.map((item) => item.text);
-  const find = (finding: Finding) => findParagraph(texts.map((text, i) => ({ text, inTable: inTable[i] })), finding);
+  const versions = [paragraphs.items.map((item) => item.text)];
+  const find = (finding: Finding) => {
+    for (const texts of versions) {
+      const index = findParagraph(texts.map((text, i) => ({ text, inTable: inTable[i] })), finding);
+      if (index !== -1) return { index, text: texts[index] };
+    }
+    return null;
+  };
 
-  if (findings.some((finding) => find(finding) === -1)) {
-    // A tracked change alters the text, so also look at each paragraph as it was before.
-    const originals = paragraphs.items.map((item) => item.getReviewedText("Original"));
-    await context.sync();
-    const changed = findings.filter((finding) => find(finding) === -1);
-    texts = texts.map((text, i) =>
-      changed.some((finding) => plain(originals[i].value).includes(plain(finding.sentence))) ? originals[i].value : text,
+  if (findings.some((finding) => !find(finding))) {
+    // With tracked changes, Word's text can mix old and new words. So also look at each
+    // paragraph with the changes accepted, as the service reads it, and as it was before them.
+    const reviewed = (["Current", "Original"] as const).map((version) =>
+      paragraphs.items.map((item) => item.getReviewedText(version)),
     );
+    await context.sync();
+    versions.push(...reviewed.map((texts) => texts.map((text) => text.value)));
   }
 
   const places = findings.map((finding) => {
-    const index = find(finding);
-    if (index === -1) return null;
+    const found = find(finding);
+    if (!found) return null;
+    const { index, text } = found;
     const paragraph = paragraphs.items[index];
-    const spot = findWords(texts[index], finding);
+    const spot = findWords(text, finding);
     // ^ is a code in Word's search, so it has to be doubled.
     const matches = spot && paragraph.search(finding.found.replaceAll("^", "^^"), { matchCase: true });
     matches?.load("items/text");
-    return { index, paragraph, spot, matches };
+    return { index, paragraph, text, spot, matches };
   });
   await context.sync();
 
   return places.map((place) => {
     if (!place) return null;
-    const { index, paragraph, spot, matches } = place;
+    const { index, paragraph, text, spot, matches } = place;
     const words = spot && matches?.items.length === spot.count ? matches.items[spot.which] : null;
-    return { index, paragraph, words, onlyMatch: spot?.onlyMatch ?? false };
+    return { index, paragraph, text, words, onlyMatch: spot?.onlyMatch ?? false };
   });
 }
 
@@ -88,9 +96,7 @@ interface Spot {
 export function findWords(text: string, finding: Finding): Spot | null {
   if (!finding.found) return null;
   const words = plain(finding.found);
-  // The same rule as find_exact in findings.py: "$1.2" must not match inside "$1.25".
-  const exact = new RegExp(`(?<![\\w.,])${words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w|[.,]\\d)`, "g");
-  const inSentence = [...plain(finding.sentence).matchAll(exact)].map((match) => match.index);
+  const inSentence = [...plain(finding.sentence).matchAll(exactly(words))].map((match) => match.index);
   const sentenceStart = plain(text).indexOf(plain(finding.sentence));
   if (inSentence.length === 0 || sentenceStart === -1) return null;
 
@@ -98,6 +104,19 @@ export function findWords(text: string, finding: Finding): Spot | null {
   for (let at = plain(text).indexOf(words); at !== -1; at = plain(text).indexOf(words, at + words.length)) starts.push(at);
   const which = starts.indexOf(sentenceStart + inSentence[0]);
   return which === -1 ? null : { which, count: starts.length, onlyMatch: inSentence.length === 1 };
+}
+
+/** The finding as it reads once its fix is made. */
+export function asChanged(finding: Finding): Finding {
+  const { found, fix } = finding;
+  if (!found || !fix) return finding;
+  const sentence = plain(finding.sentence).replace(exactly(plain(found)), () => fix);
+  return { ...finding, sentence, found: fix };
+}
+
+/** The same rule as find_exact in findings.py: "$1.2" must not match inside "$1.25". */
+function exactly(words: string) {
+  return new RegExp(`(?<![\\w.,])${words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w|[.,]\\d)`, "g");
 }
 
 /** Treat every kind of space the same, without changing any positions. */

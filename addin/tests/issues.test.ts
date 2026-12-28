@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { excerpt, groupFindings } from "../src/issues.ts";
-import { findParagraph, findWords } from "../src/jump.ts";
+import { asChanged, findParagraph, findWords } from "../src/jump.ts";
 import type { Finding } from "../src/service.ts";
 
 function finding(changes: Partial<Finding>): Finding {
@@ -52,4 +52,10 @@ test("shortens long quotes around the words that matter", () => {
   assert.ok(quote.before.startsWith("… ") && quote.before.endsWith("before ") && quote.before.length < 90);
   assert.ok(quote.after.endsWith(" …") && quote.after.length < 40);
   assert.deepEqual(excerpt("Price: $1.20", "$1.20"), { before: "Price: ", words: "$1.20", after: "" });
+});
+
+test("knows how a sentence reads once its fix is made", () => {
+  const changed = asChanged(finding({ sentence: "It pays $1.25, not $1.2.", found: "$1.2", fix: "$1.30" }));
+  assert.equal(changed.sentence, "It pays $1.25, not $1.30.");
+  assert.equal(changed.found, "$1.30");
 });

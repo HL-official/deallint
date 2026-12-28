@@ -9,6 +9,8 @@ from dataclasses import dataclass
 
 from docx.oxml.ns import qn
 
+from deallint.revisions import accepted_text, is_removed
+
 
 @dataclass
 class NumberedParagraph:
@@ -33,6 +35,8 @@ def read_numbers(document):
     result = []
 
     for index, paragraph in enumerate(document.paragraphs):
+        if is_removed(paragraph):  # the sections after it move up
+            continue
         num_id, level = _list_and_level(paragraph)
         if num_id not in lists:
             continue
@@ -46,7 +50,7 @@ def read_numbers(document):
 
         parents = references.setdefault(list_id, {})
         parents[level] = _full_reference(label, level, levels, parents)
-        result.append(NumberedParagraph(index, label, parents[level], paragraph.text))
+        result.append(NumberedParagraph(index, label, parents[level], accepted_text(paragraph)))
     return result
 
 

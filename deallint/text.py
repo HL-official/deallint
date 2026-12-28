@@ -4,6 +4,7 @@ import re
 from docx.table import Table
 
 from deallint.numbering import read_numbers
+from deallint.revisions import accepted_text, is_removed_row
 
 # A sentence ends at . ? or ! before a capital letter, but not after these abbreviations.
 SENTENCE_END = re.compile(r"(?<!\bInc)(?<!\bL\.P)(?<!\bCorp)(?<!\bLtd)(?<!\bNo)[.?!]\s+(?=[A-Z\u201c\"])")
@@ -15,7 +16,7 @@ def paragraphs_with_sections(document):
     section = "Introduction"  # until the first numbered paragraph
     for index, paragraph in enumerate(document.paragraphs):
         section = numbered.get(index, section)
-        yield index, section, paragraph.text
+        yield index, section, accepted_text(paragraph)
 
 
 def document_lines(document):
@@ -25,11 +26,16 @@ def document_lines(document):
     for block in document.iter_inner_content():
         if isinstance(block, Table):
             for row in block.rows:
-                yield None, section, ": ".join(cell.text.strip() for cell in row.cells)
+                if not is_removed_row(row):
+                    yield None, section, ": ".join(_cell_text(cell) for cell in row.cells)
         else:
             index, section, text = next(paragraphs)
             if text.strip():
                 yield index, section, text
+
+
+def _cell_text(cell):
+    return "\n".join(accepted_text(paragraph) for paragraph in cell.paragraphs).strip()
 
 
 def sentence_at(text, position):
