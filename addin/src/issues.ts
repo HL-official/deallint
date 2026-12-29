@@ -21,6 +21,13 @@ export function groupFindings(findings: Finding[]): Issue[] {
   return [...issues.values()];
 }
 
+/** Shorten a section name for the narrow column. A long number may break before a bracket: "1.3", "(jj)". */
+export function shortSection(section: string): string {
+  if (section === "Introduction") return "Intro";
+  if (section === "Schedule of Purchasers") return "Sched.";
+  return section.replace(/\(/g, "\u200b(") || "–";
+}
+
 /** Cut a long quote down to the words that matter and a little text around them. */
 export function excerpt(sentence: string, words: string): { before: string; words: string; after: string } {
   const at = words ? sentence.indexOf(words) : -1;

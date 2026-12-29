@@ -73,6 +73,31 @@ body {
 .start p, .count p { color: var(--muted); margin: 8px 0 22px; }
 .count p { margin-bottom: 8px; }
 
+/* One piece per deal term: filled for a match, outlined for a difference or a term to check. */
+.score { display: flex; gap: 4px; margin: 13px 0 9px; }
+.score:empty { display: none; }
+.score i { flex: 1; height: 4px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--muted); transition: background .3s; }
+.score .match { background: var(--ink); box-shadow: none; }
+.score .differs { box-shadow: inset 0 0 0 1px var(--strike); }
+.tally { display: flex; justify-content: space-between; margin-top: 9px; color: var(--muted); }
+.tally button { color: var(--ink); }
+.tally button:hover { text-decoration: underline; }
+
+.ledger { margin: 4px 10px 6px; padding: 5px 0; border-block: 1px solid rgb(38 36 30 / .12); }
+.ledger div { display: grid; grid-template-columns: 98px 1fr; gap: 8px; align-items: baseline; padding: 4px 0; }
+.ledger dt, .deals dt { color: var(--muted); }
+.ledger dd { font: 400 15px/1.3 var(--serif); }
+.ledger del, .ledger ins { display: inline-block; text-decoration-thickness: 1px; }
+.ledger del { margin-right: 4px; color: var(--strike); }
+.ledger ins { color: var(--ink); text-underline-offset: 3px; }
+.ledger .none { font: inherit; color: var(--muted); }
+
+.deals { margin: 8px 10px; }
+.deals div { padding: 12px 0; border-top: 1px solid rgb(38 36 30 / .12); }
+.deals dt { margin-bottom: 2px; }
+.deals dd { font: 400 17px/1.35 var(--serif); }
+.deals span { display: block; font-size: 15px; }
+
 .file {
   position: relative;
   display: flex;
@@ -121,7 +146,7 @@ body {
 .issue:hover { background: rgb(255 255 255 / .45); }
 .issue.open { background: rgb(255 255 255 / .92); box-shadow: 0 1px 2px rgb(38 36 30 / .07), 0 6px 18px rgb(38 36 30 / .1); }
 .places { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 3px; font-variant-numeric: tabular-nums; }
-.places button { color: var(--muted); }
+.places button { max-width: 38px; color: var(--muted); text-align: left; overflow-wrap: anywhere; }
 .places button:hover, .places button.now { color: var(--ink); font-weight: 600; }
 .head { width: 100%; text-align: left; }
 .words { display: block; font: 400 17px/1.35 var(--serif); }
@@ -163,9 +188,11 @@ body {
 .step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .plain { margin-left: auto; padding: 8px 14px; border-radius: 99px; color: var(--muted); font-weight: 500; }
 .plain:hover { color: var(--text); }
+.dock .first { margin-left: 0; }
+.dock .last { margin-left: auto; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
-  .primary, .issue { transition: none; }
+  .primary, .issue, .score i { transition: none; }
   .track i { width: 100%; animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {

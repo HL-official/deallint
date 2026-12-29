@@ -1,5 +1,6 @@
 """Compare the deal terms in an agreement with its term sheet."""
 import re
+from dataclasses import dataclass
 from decimal import Decimal
 
 from deallint.findings import Finding, Source, find_exact
@@ -43,6 +44,38 @@ CLOSING_BY = re.compile(
 )
 
 
+@dataclass
+class TermResult:
+    """How one deal term compares, for the match score."""
+    name: str               # a key of LABELS
+    status: str             # "match", "differs", "check" (a person has to look) or "not_given" (by the term sheet)
+    term_sheet: str | None  # the values as a reader expects to see them, or None if unknown
+    agreement: str | None
+
+
+def score_terms(sheet_terms, agreement_terms, findings):
+    """Return a TermResult for each term. A term matches only if compare_terms found nothing to report about it."""
+    results = []
+    for name in LABELS:
+        expected, stated = sheet_terms[name], agreement_terms[name]
+        about = [finding for finding in findings if finding.term == name]
+        wrong = [finding for finding in about if finding.type == LABELS[name][0]]
+        if _is_missing(expected):
+            status = "not_given"
+        elif wrong:
+            status = "differs"
+        else:
+            status = "check" if about else "match"
+        shown = wrong[0].found if wrong else _display(name, stated.value) if stated.value is not None else None
+        results.append(TermResult(name, status, _display(name, expected.value) if expected.value is not None else None, shown))
+    return results
+
+
+def _is_missing(expected):
+    """Say whether the term sheet gives no value, so there is nothing to compare."""
+    return expected.value is None and expected.gap in (NOT_FOUND, BLANK_TERM)
+
+
 def compare_terms(sheet_terms, agreement_terms, agreement):
     """Return a Finding for each term that differs from the term sheet or could not be checked."""
     lines = list(document_lines(agreement))
@@ -51,7 +84,7 @@ def compare_terms(sheet_terms, agreement_terms, agreement):
     for name in LABELS:
         expected, stated = sheet_terms[name], agreement_terms[name]
         if expected.value is None:
-            if expected.gap in (NOT_FOUND, BLANK_TERM):
+            if _is_missing(expected):
                 not_compared.append(name)
             else:
                 findings.append(_unconfirmed(name, "term sheet", expected))
@@ -120,6 +153,7 @@ def _mismatch(name, value, sentence, section, paragraph, expected, shown=None, o
         # there are no exact words to replace, so a person has to edit it.
         fix=correct if can_fix and find_exact(shown, sentence) else None,
         sources=[Source("Agreement", sentence, shown), Source("Term sheet", expected.sentence, correct)],
+        term=name,
     )
 
 
@@ -137,7 +171,7 @@ def _compare_listed_investor(expected, lines):
     ]
     return findings or [_note("unconfirmed_term", (
         f"This agreement has a list of investors, but {expected.value} was not found in it. Please check the list yourself."
-    ))]
+    ), "investor")]
 
 
 def _compare_listed_shares(expected, stated, row):
@@ -240,18 +274,19 @@ def _gap(name, stated, expected):
             Source("Agreement", stated.sentence, stated.words),
             Source("Term sheet", expected.sentence, correct),
         ],
+        term=name,
     )
 
 
 def _not_found(name):
     where = "It may be in another one, such as a voting agreement." if name == "board_seats" else "Please check it yourself."
-    return _note("unconfirmed_term", f"The {LABELS[name][1]} was not found in this agreement. {where}")
+    return _note("unconfirmed_term", f"The {LABELS[name][1]} was not found in this agreement. {where}", name)
 
 
 def _unconfirmed(name, document, term):
-    return _note("unconfirmed_term", f"Please check the {LABELS[name][1]} in the {document} yourself. {term.problem}")
+    return _note("unconfirmed_term", f"Please check the {LABELS[name][1]} in the {document} yourself. {term.problem}", name)
 
 
-def _note(kind, message):
+def _note(kind, message, term=""):
     """Return a Finding that has no place in the agreement."""
-    return Finding(type=kind, section="", sentence="", found="", message=message, paragraph=None)
+    return Finding(type=kind, section="", sentence="", found="", message=message, paragraph=None, term=term)

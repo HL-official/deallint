@@ -304,3 +304,16 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** checking every number of shares in the agreement.
 - **Why:** a signed agreement stated the share count in two places, and DealLint only checked one. Most other counts are about something else, so code skips authorized, reserved and outstanding shares, options, conversions, and common stock in a preferred stock deal.
 - **Known limit:** a repeated count without any of these words nearby is still missed.
+
+## 47. Score the deal terms, not the whole agreement
+
+- **Picked:** "4 of 6 deal terms match", counting only the terms that the term sheet gives. A term matches only if nothing was reported about it, so a blank or unconfirmed term doesn't count.
+- **Rejected:** a percentage, and a score that mixes in drafting issues.
+- **Why:** a reader can check "4 of 6" against the list of terms. A percentage for the whole agreement would look more exact than it is.
+- **Corrections:** a term counts as a match once all its issues have been changed, and Undo reverses it. Skipping an issue doesn't raise the score.
+
+## 48. Warn when the term sheet is for another deal
+
+- **Picked:** show a warning in place of the issue list when the company names differ and fewer than half of the terms match. The reader can still review the issues.
+- **Rejected:** warning about any different company name, and listing the differences between two unrelated deals.
+- **Why:** a misspelled company name is a real issue to correct, so the name alone isn't enough. Two unrelated deals can also share a value by chance: a real agreement and our sample term sheet both have 10,000,000 shares.

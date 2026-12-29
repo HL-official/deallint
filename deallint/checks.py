@@ -1,5 +1,5 @@
 """Run every check on an agreement."""
-from deallint.comparison import compare_terms
+from deallint.comparison import compare_terms, score_terms
 from deallint.cross_references import check_cross_references
 from deallint.defined_terms import check_undefined_terms
 from deallint.extraction import extract_terms
@@ -25,7 +25,8 @@ def check_agreement(agreement, sheet_terms, ask=ask_model):
     sheet_terms comes from extract_terms(term_sheet), so one term sheet can be
     read once and used for several drafts.
     """
-    return _in_order(check_rules(agreement) + check_terms(agreement, sheet_terms, ask))
+    findings, _ = check_terms(agreement, sheet_terms, ask)
+    return _in_order(check_rules(agreement) + findings)
 
 
 def check_rules(agreement):
@@ -46,8 +47,13 @@ def _unfinished(message):
 
 
 def check_terms(agreement, sheet_terms, ask=ask_model):
-    """Compare the agreement with the term sheet. The model reads the agreement first."""
-    return _in_order(compare_terms(sheet_terms, extract_terms(agreement, ask), agreement))
+    """Compare the agreement with the term sheet. The model reads the agreement first.
+
+    Returns the findings, and a TermResult for each deal term.
+    """
+    terms = extract_terms(agreement, ask)
+    findings = compare_terms(sheet_terms, terms, agreement)
+    return _in_order(findings), score_terms(sheet_terms, terms, findings)
 
 
 def _in_order(findings):

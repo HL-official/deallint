@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { readAgreement } from "./agreement";
 import { IssueList, type Check } from "./IssueList";
-import { checkRules, checkTerms, type Finding } from "./service";
+import { checkRules, checkTerms, type Result } from "./service";
 
 const READING: Check = { status: "reading" };
 
@@ -19,9 +19,9 @@ export function App({ inWord }: { inWord: boolean }) {
     setTerms(READING);
 
     // Show each result as soon as it arrives, unless the user has started over.
-    const follow = async (request: Promise<Finding[]>, show: (check: Check) => void) => {
+    const follow = async (request: Promise<Result>, show: (check: Check) => void) => {
       const result = await request.then(
-        (findings): Check => ({ status: "done", findings }),
+        (found): Check => ({ status: "done", ...found }),
         (error: Error): Check => ({ status: "failed", message: error.message }),
       );
       if (!signal.aborted) show(result);
@@ -48,7 +48,7 @@ export function App({ inWord }: { inWord: boolean }) {
         )}
       </header>
       {started ? (
-        <IssueList rules={rules} terms={terms} />
+        <IssueList rules={rules} terms={terms} onStartOver={startOver} />
       ) : (
         <main className="scroll">
           {inWord ? (

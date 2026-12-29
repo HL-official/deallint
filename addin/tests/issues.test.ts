@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { excerpt, groupFindings } from "../src/issues.ts";
+import { excerpt, groupFindings, shortSection } from "../src/issues.ts";
 import { asChanged, findParagraph, findWords } from "../src/jump.ts";
 import type { Finding } from "../src/service.ts";
 
 function finding(changes: Partial<Finding>): Finding {
-  return { type: "t", section: "1", sentence: "", found: "", message: "m", paragraph: null, fix: null, sources: [], ...changes };
+  return { type: "t", section: "1", sentence: "", found: "", message: "m", paragraph: null, fix: null, sources: [], term: "", ...changes };
 }
 const outside = (text: string) => ({ text, inTable: false });
 const inTable = (text: string) => ({ text, inTable: true });
@@ -49,6 +49,11 @@ test("does not match part of a longer amount", () => {
   const sentence = "It pays $1.25, then $1.2 per share.";
   assert.deepEqual(findWords(sentence, finding({ sentence, found: "$1.2" })), { which: 1, count: 2, onlyMatch: true });
   assert.equal(findWords("Two directors.", finding({ sentence: "Two directors.", found: "2" })), null);
+});
+
+test("section names fit the narrow column", () => {
+  assert.deepEqual(["2.3", "Introduction", "Schedule of Purchasers", ""].map(shortSection), ["2.3", "Intro", "Sched.", "–"]);
+  assert.equal(shortSection("1.3(jj)"), "1.3\u200b(jj)");
 });
 
 test("shortens long quotes around the words that matter", () => {

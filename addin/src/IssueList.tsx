@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { makeChange } from "./change";
-import { excerpt, groupFindings, isNote, type Issue } from "./issues";
+import { excerpt, groupFindings, isNote, shortSection, type Issue } from "./issues";
 import { jumpTo } from "./jump";
-import type { Finding } from "./service";
+import { counted, differentDealReason, isDifferentDeal, scoreTitle, termLabel, withChanges } from "./score";
+import type { DealTerm, Result } from "./service";
 import { undoChange } from "./undo";
 
 /** One of the two checks: still running, finished or failed. */
-export type Check = { status: "reading" } | { status: "done"; findings: Finding[] } | { status: "failed"; message: string };
+export type Check = { status: "reading" } | ({ status: "done" } & Result) | { status: "failed"; message: string };
 
 /** The issue being looked at, and which of its places. */
 interface Current {
@@ -18,9 +19,10 @@ interface Current {
 /** What the reader decided about an issue. */
 type Decision = "skipped" | "changed";
 
-export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
+export function IssueList({ rules, terms, onStartOver }: { rules: Check; terms: Check; onStartOver: () => void }) {
   const [current, setCurrent] = useState<Current | null>(null);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [reviewAnyway, setReviewAnyway] = useState(false);
   const [changing, setChanging] = useState(false);
   const busy = useRef(false); // locks at once, before the buttons are drawn as disabled
   const list = useRef<HTMLElement>(null);
@@ -33,6 +35,8 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
   const corrections = all
     .filter((issue) => decisions[issue.id] === "changed")
     .reduce((sum, issue) => sum + issue.places.length, 0);
+  const dealTerms = terms.status === "done" ? (terms.terms ?? []) : [];
+  const termsNow = withChanges(dealTerms, termIssues, (issue) => decisions[issue.id] === "changed");
   const open = left.find((issue) => issue.id === current?.id);
 
   async function show(issue: Issue, place = 0) {
@@ -108,10 +112,15 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
       />
     ));
 
+  // Uses the terms as they were checked, so an Undo cannot bring the warning back.
+  if (isDifferentDeal(dealTerms) && !reviewAnyway) {
+    return <DifferentDeal terms={dealTerms} onReview={() => setReviewAnyway(true)} onStartOver={onStartOver} />;
+  }
+
   return (
     <>
       <main className="scroll" ref={list}>
-        <Heading rules={rules} terms={terms} total={all.length} left={left.length} corrections={corrections} />
+        <Heading rules={rules} terms={terms} dealTerms={termsNow} total={all.length} left={left.length} corrections={corrections} />
         <Group title="Differs from the term sheet" check={terms} wait="Reading the deal terms. This takes about a minute, or several for a long agreement.">
           {rows(termIssues)}
         </Group>
@@ -141,23 +150,87 @@ export function IssueList({ rules, terms }: { rules: Check; terms: Check }) {
   );
 }
 
-function Heading(props: { rules: Check; terms: Check; total: number; left: number; corrections: number }) {
-  const { rules, terms, total, left, corrections } = props;
+function Heading(props: { rules: Check; terms: Check; dealTerms: DealTerm[]; total: number; left: number; corrections: number }) {
+  const { rules, terms, dealTerms, total, left, corrections } = props;
+  const [showTerms, setShowTerms] = useState(false);
   const count = `${left} ${left === 1 ? "issue" : "issues"}`;
-  let title = `${count} to review`;
+  const finished = rules.status === "done" && terms.status === "done";
   // Never suggest the agreement is clean when part of it was not checked.
+  let title = `${count} so far`;
   if (rules.status === "failed" || terms.status === "failed") title = "Check not finished";
-  else if (rules.status === "reading" || terms.status === "reading") title = `${count} so far`;
-  else if (total === 0) title = "No issues found";
-  else if (left === 0) title = "Every issue reviewed";
+  else if (finished) title = scoreTitle(dealTerms);
+  const progress = total === 0 ? "No issues found" : left === 0 ? "Every issue reviewed" : `${count} to review`;
   const summary = corrections
     ? `${corrections} ${corrections === 1 ? "correction is" : "corrections are"} marked as tracked changes. Accept or reject them in Word’s Review tab.`
     : "You made no changes to the agreement.";
   return (
-    <div className="count" aria-live="polite">
-      <h2>{title}</h2>
-      {total > 0 && left === 0 && <p>{summary}</p>}
-    </div>
+    <>
+      <div className="count" aria-live="polite">
+        <h2>{title}</h2>
+        {finished && (
+          <>
+            <div className="score" aria-hidden="true">
+              {counted(dealTerms).map((term) => <i key={term.name} className={term.status} />)}
+            </div>
+            <div className="tally">
+              <span>{progress}</span>
+              <button aria-expanded={showTerms} onClick={() => setShowTerms(!showTerms)}>
+                {showTerms ? "Hide terms" : "Show all terms"}
+              </button>
+            </div>
+          </>
+        )}
+        {total > 0 && left === 0 && <p>{summary}</p>}
+      </div>
+      {finished && showTerms && (
+        <dl className="ledger">
+          {dealTerms.map((term) => (
+            <div key={term.name}>
+              <dt>{termLabel(term)}</dt>
+              <TermValue term={term} />
+            </div>
+          ))}
+        </dl>
+      )}
+    </>
+  );
+}
+
+function TermValue({ term }: { term: DealTerm }) {
+  if (term.status === "not_given") return <dd className="none">Not in the term sheet</dd>;
+  if (term.status === "check") return <dd className="none">To check</dd>;
+  if (term.status === "differs") return <dd><del>{term.agreement}</del> <ins>{term.term_sheet}</ins></dd>;
+  return <dd>{term.term_sheet}</dd>;
+}
+
+/** Shown in place of the list, because comparing two unrelated deals gives a list of useless issues. */
+function DifferentDeal(props: { terms: DealTerm[]; onReview: () => void; onStartOver: () => void }) {
+  const { terms, onReview, onStartOver } = props;
+  const company = terms.find((term) => term.name === "company");
+  const investor = terms.find((term) => term.name === "investor");
+  return (
+    <>
+      <main className="scroll">
+        <div className="count" role="alert">
+          <h2>These don’t look like the same deal</h2>
+          <p>{differentDealReason(terms)}</p>
+        </div>
+        <dl className="deals">
+          <div>
+            <dt>This agreement</dt>
+            <dd>{company?.agreement}<span>{investor?.agreement}</span></dd>
+          </div>
+          <div>
+            <dt>Term sheet</dt>
+            <dd>{company?.term_sheet}<span>{investor?.term_sheet}</span></dd>
+          </div>
+        </dl>
+      </main>
+      <div className="dock">
+        <button className="plain first" onClick={onReview}>Review anyway</button>
+        <button className="primary last" onClick={onStartOver}>Change term sheet</button>
+      </div>
+    </>
   );
 }
 
@@ -208,10 +281,10 @@ function Row(props: {
             <button
               key={place}
               className={current?.place === place ? "now" : ""}
-              aria-label={section ? `Go to Section ${section}` : "Go to these words"}
+              aria-label={!section ? "Go to these words" : /^\d/.test(section) ? `Go to Section ${section}` : `Go to the ${section}`}
               onClick={() => onShow(place)}
             >
-              {section || "–"}
+              {shortSection(section)}
             </button>
           ) : null,
         )}

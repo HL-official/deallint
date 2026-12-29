@@ -21,6 +21,7 @@ class Finding:
     paragraph: int | None  # position in document.paragraphs, or None if it has no place there
     fix: str | None = None  # words that can replace `found`, or None if a person has to decide
     sources: list[Source] = field(default_factory=list)
+    term: str = ""  # the deal term it is about, such as "closing_date", or "" for a drafting issue
 
 
 def find_exact(words, sentence):

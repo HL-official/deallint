@@ -43,19 +43,22 @@ def health():
 @app.post("/check/rules")
 def rules(agreement: UploadFile):
     """Return the issues that code finds in the agreement alone."""
-    return _reply(lambda: check_rules(_open(agreement, "agreement")))
+    return _reply(lambda: {"findings": check_rules(_open(agreement, "agreement"))})
 
 
 @app.post("/check/terms")
 def terms(agreement: UploadFile, term_sheet: UploadFile):
-    """Return the places where the agreement differs from the term sheet."""
-    return _reply(lambda: check_terms(_open(agreement, "agreement"), _read_sheet(term_sheet), ask_once))
+    """Return the places where the agreement differs from the term sheet, and how each term compares."""
+    def compare():
+        findings, results = check_terms(_open(agreement, "agreement"), _read_sheet(term_sheet), ask_once)
+        return {"findings": findings, "terms": results}
+    return _reply(compare)
 
 
 def _reply(check):
-    """Run a check and turn its findings, or its error, into a reply."""
+    """Run a check and turn its results, or its error, into a reply."""
     try:
-        return {"findings": [asdict(finding) for finding in check()]}
+        return {name: [asdict(item) for item in items] for name, items in check().items()}
     except ModelError as error:
         raise HTTPException(503, str(error)) from error
     except ValueError as error:  # a check could not run on this document
