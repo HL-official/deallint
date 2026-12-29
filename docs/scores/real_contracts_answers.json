@@ -1,0 +1,61 @@
+{
+  "about": [
+    "Correct answers for the final test on three signed agreements from www.sec.gov, written before DealLint read them.",
+    "The code under test is commit bb780b4. None of these agreements was used to build it.",
+    "The agreements are real. The term sheets are not: they were written from the signed terms, because real ones are rarely published.",
+    "Claude wrote these answers from the agreements' text. No lawyer checked them.",
+    "A term marked with a note has no plain answer in the main text. For those, asking the reader to check is as good as a match."
+  ],
+  "omx": {
+    "name": "OMX Holdings, 2015",
+    "url": "https://www.sec.gov/Archives/edgar/data/880984/000149315216009891/ex10-1.htm",
+    "terms": {
+      "company": {"value": "OMX Holdings, Inc.", "section": "Introduction"},
+      "investor": {"value": "Edgar Woolard", "section": "Introduction"},
+      "price_per_share": {"value": "$500.00", "section": "Section 1"},
+      "number_of_shares": {"value": "2,000", "section": "Exhibit B", "note": "The main text only says that the shares are 20% of the company. The number is in Exhibit B, which DealLint does not read."},
+      "closing_date": {"value": "November 23, 2015", "section": "2.1", "note": "The closing is on the date of the agreement, or when both sides agree."},
+      "board_seats": {"value": "1", "section": "3.9"}
+    },
+    "wrong_term_sheet": {"price_per_share": "$550.00", "closing_date": "December 23, 2015", "board_seats": "2"},
+    "planted": [
+      {"error": "wrong deal term", "finds": "$450.00", "old": "at a price of $500.00 per share", "new": "at a price of $450.00 per share"},
+      {"error": "broken reference", "finds": "4.9", "old": "as described in subparagraph 4.2 above", "new": "as described in subparagraph 4.9 above"},
+      {"error": "missing definition", "finds": "Significant Transaction", "old": " (“Significant Transaction”)", "new": ""}
+    ]
+  },
+  "sanuwave": {
+    "name": "SANUWAVE Health, 2020",
+    "url": "https://www.sec.gov/Archives/edgar/data/1417663/000165495420005846/snwv_ex101.htm",
+    "terms": {
+      "company": {"value": "SANUWAVE Health, Inc.", "section": "Introduction"},
+      "investor": {"value": "5 Trivedi LLC", "section": "Signature page", "note": "Named only on the signature page."},
+      "price_per_share": {"value": "$25,000", "section": "Signature page", "note": "Never stated. It is $200,000 divided by 8 shares."},
+      "number_of_shares": {"value": "8", "section": "Signature page", "note": "Given only on the signature page."},
+      "closing_date": {"value": "May 19, 2020", "section": "1.1", "note": "Depends on conditions, and no later than the third trading day after May 14, 2020. Section 5.1 ends the agreement if it has not closed by May 8, 2020, which is before the agreement's own date. That looks like a real mistake, so reporting May 8 is not a false alarm."}
+    },
+    "wrong_term_sheet": {"company": "SANUWAVE Medical, Inc.", "investor": "Alder Partners LLC", "number_of_shares": "10"},
+    "planted": [
+      {"error": "wrong deal term", "finds": "SANUWAVE Holdings, Inc.", "old": "SANUWAVE Health, Inc., a Nevada corporation", "new": "SANUWAVE Holdings, Inc., a Nevada corporation"},
+      {"error": "broken reference", "finds": "2.5", "old": "set forth in Section 2.2(b) of this Agreement", "new": "set forth in Section 2.5(b) of this Agreement"},
+      {"error": "missing definition", "finds": "Commission", "old": " (the “Commission”)", "new": ""}
+    ]
+  },
+  "tpi": {
+    "name": "TPI Composites, 2021",
+    "url": "https://www.sec.gov/Archives/edgar/data/1455684/000119312521326133/d244874dex101.htm",
+    "terms": {
+      "company": {"value": "TPI Composites, Inc.", "section": "Introduction"},
+      "investor": {"value": "Opps TPIC Holdings, LLC", "section": "Introduction", "note": "One of three investors."},
+      "price_per_share": {"value": "$1,000.00", "section": "1.1(b)"},
+      "number_of_shares": {"value": "350,000", "section": "Exhibit B", "note": "The whole round. This investor buys 212,625."},
+      "closing_date": {"value": "November 22, 2021", "section": "1.2", "note": "Depends on conditions. November 22 is the earliest date, not a fixed one."}
+    },
+    "wrong_term_sheet": {"investor": "Harbor Peak Fund, LLC", "price_per_share": "$1,050.00", "number_of_shares": "375,000"},
+    "planted": [
+      {"error": "wrong deal term", "finds": "$1,100.00", "old": "initial purchase price of $1,000.00 per share", "new": "initial purchase price of $1,100.00 per share"},
+      {"error": "broken reference", "finds": "5.4", "old": "certificate contemplated by Section 5.2(d)", "new": "certificate contemplated by Section 5.4(d)"},
+      {"error": "missing definition", "finds": "Key Employee", "old": "(ggg) “Key Employee” means", "new": null}
+    ]
+  }
+}
