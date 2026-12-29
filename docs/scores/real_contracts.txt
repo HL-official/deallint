@@ -1,0 +1,220 @@
+First and only run of commit bb780b4 on three signed agreements that it had not seen, 2026-12-29.
+
+The answers were committed before the run (real_contracts_answers.json). The agreements are real.
+The term sheets were written from the signed terms. Claude wrote the answers and judged the results.
+No lawyer checked them.
+
+ERRORS ON PURPOSE: 13 of 18 caught, 3 pointed out as "please check", 2 missed
+  Wrong value in the term sheet:   6 of 9 caught, 3 "please check", 0 missed
+  Error planted in the agreement:  7 of 9 caught, 2 missed
+
+TERMS THAT SHOULD MATCH: 16 terms in three correct term sheets
+  11  match
+   1  "please check", as expected (the OMX share count is only in Exhibit B)
+   1  differs, and points to a real conflict (SANUWAVE, 5.1: it ends on May 8, 2020, but is dated May 14)
+   3  wrong:
+      SANUWAVE price: took the par value of $0.001 for the price, which the agreement never states
+      SANUWAVE investor: did not accept "5 Trivedi LLC" as a name, because it starts with a number
+      TPI shares: compared one investor's 212,625 shares with the round's 350,000
+
+DRAFTING ISSUES IN THE ORIGINAL AGREEMENTS: 33 reported (without the three notes about exhibits)
+   8  look like real mistakes
+      SANUWAVE 6.7 and 6.8 refer to Section 4.11, but Section 4 ends at 4.8. "Indemnitee" (6.7) is never defined.
+      TPI uses "Governmental Entity" twice, but defines "Governmental Authority". "Parties" is never defined (3 places).
+   8  unclear
+      OMX defines "Series A Stock", then writes "Series A Preferred Stock" (4 places)
+      SANUWAVE 6.9 says "Section 5" for Article V
+      TPI "Consulting Agreement", and "Knowledge" with a capital (2 places)
+  17  false alarms
+      OMX: 10 references to "Section 1" to "Section 9". Its headings say "SECTION 1" with the title on the next line.
+      OMX "Series A Preferred Stock" in the sentence that defines it, "Board of Managers of Omnimetrix"
+      SANUWAVE "OTC Bulletin Board", "Board of Governors"
+      TPI "Second Amended", "Third Amended", "Legal Impediment"
+
+THE TWO MISSES
+  OMX: "subparagraph 4.9". Only references that say "Section" are checked.
+  SANUWAVE: "the Commission" without a definition. A single word after "the" is not reported, on purpose.
+
+Full output:
+
+===== OMX Holdings, 2015
+
+  --- correct term sheet
+    company          match      term sheet: OMX Holdings, Inc. | agreement: OMX Holdings, Inc.
+    investor         match      term sheet: Edgar Woolard | agreement: Edgar Woolard
+    price_per_share  match      term sheet: $500.00 | agreement: $500.00
+    number_of_shares check      term sheet: 2,000 | agreement: None
+    closing_date     match      term sheet: November 23, 2015 | agreement: November 23, 2015
+    board_seats      match      term sheet: 1 | agreement: 1
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The model's answer “2000” could not be confirmed in the document.
+    drafting issues: 17
+    [Introduction] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [Introduction] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [Introduction] broken_cross_reference: This refers to Section 1, but the document has no Section 1.
+    [Introduction] broken_cross_reference: This refers to Section 2, but the document has no Section 2.
+    [2.3] broken_cross_reference: This refers to Section 3, but the document has no Section 3.
+    [3.6(d)] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [3.6(d)] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [3.9] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [3.9] undefined_term: “Board of Managers of Omnimetrix” is used here but never defined.
+    [3.9] broken_cross_reference: This refers to Section 4, but the document has no Section 4.
+    [4.6] broken_cross_reference: This refers to Section 5, but the document has no Section 5.
+    [5.3] broken_cross_reference: This refers to Section 6, but the document has no Section 6.
+    [5.3] broken_cross_reference: This refers to Section 7, but the document has no Section 7.
+    [5.3] broken_cross_reference: This refers to Section 8, but the document has no Section 8.
+    [5.3] broken_cross_reference: This refers to Section 9, but the document has no Section 9.
+    [5.3] broken_cross_reference: This refers to Section 8, but the document has no Section 8.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: OMX Holdings, Inc. | agreement: OMX Holdings, Inc.
+    investor         match      term sheet: Edgar Woolard | agreement: Edgar Woolard
+    price_per_share  differs    term sheet: $550.00 | agreement: $500.00
+    number_of_shares check      term sheet: 2,000 | agreement: None
+    closing_date     differs    term sheet: December 23, 2015 | agreement: November 23, 2015
+    board_seats      differs    term sheet: 2 | agreement: 1
+    [Introduction] price_mismatch: The price per share here is $500.00, but the term sheet says $550.00.
+    [2.1] closing_date_mismatch: The closing is on the date of this agreement, November 23, 2015, but the term sheet says December 23, 2015.
+    [3.9] board_seat_mismatch: The number of board seats here is 1, but the term sheet says 2.
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The model's answer “2000” could not be confirmed in the document.
+    CAUGHT: price_per_share $550.00
+    CAUGHT: closing_date December 23, 2015
+    CAUGHT: board_seats 2
+
+  --- errors planted in the agreement
+    company          match      term sheet: OMX Holdings, Inc. | agreement: OMX Holdings, Inc.
+    investor         match      term sheet: Edgar Woolard | agreement: Edgar Woolard
+    price_per_share  differs    term sheet: $500.00 | agreement: $450.00
+    number_of_shares check      term sheet: 2,000 | agreement: None
+    closing_date     match      term sheet: November 23, 2015 | agreement: November 23, 2015
+    board_seats      match      term sheet: 1 | agreement: 1
+    [Introduction] price_mismatch: The price per share here is $450.00, but the term sheet says $500.00.
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The model's answer “200000” could not be confirmed in the document.
+    drafting issues that were not there before: 1
+    [5.3] undefined_term: “Significant Transaction” is used here but never defined.
+    CAUGHT: wrong deal term, $450.00
+    NOT CAUGHT: broken reference, 4.9
+    CAUGHT: missing definition, Significant Transaction
+
+===== SANUWAVE Health, 2020
+
+  --- correct term sheet
+    company          match      term sheet: SANUWAVE Health, Inc. | agreement: SANUWAVE Health, Inc.
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  differs    term sheet: $25,000.00 | agreement: $0.001
+    number_of_shares match      term sheet: 8 | agreement: 8
+    closing_date     differs    term sheet: May 19, 2020 | agreement: May 8, 2020
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] price_mismatch: The price per share here is $0.001, but the term sheet says $25,000.00.
+    [5.1] closing_date_mismatch: The closing date here is May 8, 2020, but the term sheet says May 19, 2020.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of board seats.
+    drafting issues: 7
+    [1.1] undefined_term: “OTC Bulletin Board” is used here but never defined.
+    [3.1(ii)] undefined_term: “Board of Governors” is used here but never defined.
+    [6.7] broken_cross_reference: This refers to Section 4.11, but the document has no Section 4.11.
+    [6.7] undefined_term: “Indemnitee” is used here but never defined.
+    [6.8] broken_cross_reference: This refers to Section 4.11, but the document has no Section 4.11.
+    [6.9] broken_cross_reference: This refers to Section 5, but the document has no Section 5.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          differs    term sheet: SANUWAVE Medical, Inc. | agreement: SANUWAVE Health, Inc.
+    investor         check      term sheet: Alder Partners LLC | agreement: None
+    price_per_share  differs    term sheet: $25,000.00 | agreement: $0.001
+    number_of_shares differs    term sheet: 10 | agreement: 8
+    closing_date     differs    term sheet: May 19, 2020 | agreement: May 8, 2020
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] party_name_mismatch: The company name here is SANUWAVE Health, Inc., but the term sheet says SANUWAVE Medical, Inc.
+    [Introduction] price_mismatch: The price per share here is $0.001, but the term sheet says $25,000.00.
+    [5.1] closing_date_mismatch: The closing date here is May 8, 2020, but the term sheet says May 19, 2020.
+    [6.19] share_count_mismatch: The number of shares here is 8, but the term sheet says 10.
+    [-] unconfirmed_term: This agreement has a list of investors, but Alder Partners LLC was not found in it. Please check the list yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    CAUGHT: company SANUWAVE Medical, Inc.
+    NOT CAUGHT, status check: investor Alder Partners LLC
+    CAUGHT: number_of_shares 10
+
+  --- errors planted in the agreement
+    company          differs    term sheet: SANUWAVE Health, Inc. | agreement: SANUWAVE Holdings, Inc.
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  differs    term sheet: $25,000.00 | agreement: $0.001
+    number_of_shares match      term sheet: 8 | agreement: 8
+    closing_date     differs    term sheet: May 19, 2020 | agreement: May 8, 2020
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] party_name_mismatch: The company name here is SANUWAVE Holdings, Inc., but the term sheet says SANUWAVE Health, Inc.
+    [Introduction] price_mismatch: The price per share here is $0.001, but the term sheet says $25,000.00.
+    [5.1] closing_date_mismatch: The closing date here is May 8, 2020, but the term sheet says May 19, 2020.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of board seats.
+    drafting issues that were not there before: 1
+    [2.3(a)(iii)] broken_cross_reference: This refers to Section 2.5(b), but the document has no Section 2.5(b).
+    CAUGHT: wrong deal term, SANUWAVE Holdings, Inc.
+    CAUGHT: broken reference, 2.5
+    NOT CAUGHT: missing definition, Commission
+
+===== TPI Composites, 2021
+
+  --- correct term sheet
+    company          match      term sheet: TPI Composites, Inc. | agreement: TPI COMPOSITES, INC.
+    investor         match      term sheet: Opps TPIC Holdings, LLC | agreement: None
+    price_per_share  match      term sheet: $1,000.00 | agreement: $1,000.00
+    number_of_shares differs    term sheet: 350,000 | agreement: 212,625
+    closing_date     match      term sheet: November 22, 2021 | agreement: November 22, 2021
+    board_seats      not_given  term sheet: None | agreement: None
+    [Schedule of Purchasers] share_count_mismatch: The number of shares here is 212,625, but the term sheet says 350,000.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues: 12
+    [1.4(k)] undefined_term: “Second Amended” is used here but never defined.
+    [1.4(tt)] undefined_term: “Third Amended” is used here but never defined.
+    [2.20] undefined_term: “Consulting Agreement” is used here but never defined.
+    [2.21] undefined_term: “Knowledge” is used here but never defined.
+    [4.9(b)] undefined_term: “Party” is used here but never defined.
+    [4.9(c)] undefined_term: “Party” is used here but never defined.
+    [4.10(e)] undefined_term: “Legal Impediment” is used here but never defined.
+    [5.1(b)] undefined_term: “Governmental Entity” is used here but never defined.
+    [6.4] undefined_term: “Knowledge” is used here but never defined.
+    [7.1(c)] undefined_term: “Governmental Entity” is used here but never defined.
+    [7.2] undefined_term: “Party” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: TPI Composites, Inc. | agreement: TPI COMPOSITES, INC.
+    investor         check      term sheet: Harbor Peak Fund, LLC | agreement: None
+    price_per_share  differs    term sheet: $1,050.00 | agreement: $1,000.00
+    number_of_shares check      term sheet: 375,000 | agreement: None
+    closing_date     match      term sheet: November 22, 2021 | agreement: November 22, 2021
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.1(b)] price_mismatch: The price per share here is $1,000.00, but the term sheet says $1,050.00.
+    [-] unconfirmed_term: This agreement has a list of investors, but Harbor Peak Fund, LLC was not found in it. Please check the list yourself.
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The document seems to state more than one value.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    NOT CAUGHT, status check: investor Harbor Peak Fund, LLC
+    CAUGHT: price_per_share $1,050.00
+    NOT CAUGHT, status check: number_of_shares 375,000
+
+  --- errors planted in the agreement
+    company          match      term sheet: TPI Composites, Inc. | agreement: TPI COMPOSITES, INC.
+    investor         match      term sheet: Opps TPIC Holdings, LLC | agreement: None
+    price_per_share  differs    term sheet: $1,000.00 | agreement: $1,100.00
+    number_of_shares differs    term sheet: 350,000 | agreement: 212,625
+    closing_date     check      term sheet: November 22, 2021 | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.1(b)] price_mismatch: The price per share here is $1,100.00, but the term sheet says $1,000.00.
+    [4.10(d)] unconfirmed_term: The closing depends on conditions and has no fixed date here. The term sheet says November 22, 2021.
+    [Schedule of Purchasers] share_count_mismatch: The number of shares here is 212,625, but the term sheet says 350,000.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues that were not there before: 12
+    [1.2(b)] broken_cross_reference: This refers to Section 5.4(d), but the document has no Section 5.4(d).
+    [2.7] undefined_term: “Key Employees” is used here but never defined.
+    [2.7] undefined_term: “Key Employees” is used here but never defined.
+    [2.11(a)] undefined_term: “Key Employees” is used here but never defined.
+    [2.18(d)] undefined_term: “Key Employees” is used here but never defined.
+    [2.18(g)] undefined_term: “Key Employees” is used here but never defined.
+    [2.18(i)] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    CAUGHT: wrong deal term, $1,100.00
+    CAUGHT: broken reference, 5.4
+    CAUGHT: missing definition, Key Employee

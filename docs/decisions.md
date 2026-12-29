@@ -317,3 +317,10 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** show a warning in place of the issue list when the company names differ and fewer than half of the terms match. The reader can still review the issues.
 - **Rejected:** warning about any different company name, and listing the differences between two unrelated deals.
 - **Why:** a misspelled company name is a real issue to correct, so the name alone isn't enough. Two unrelated deals can also share a value by chance: a real agreement and our sample term sheet both have 10,000,000 shares.
+
+## 49. Test on real agreements that DealLint has not seen
+
+- **Picked:** three signed agreements, with the answers committed before the only run, and the results saved with every miss.
+- **Rejected:** reporting only the score on the contracts we wrote, and fixing problems before saving the first result.
+- **Why:** we built DealLint while looking at the other contracts, so their score is too kind. The first result on new ones is the fair number.
+- **Limits:** three agreements are few, and the term sheets were written from the signed terms, because real ones are rarely published.
