@@ -57,6 +57,13 @@ class NumberingTest(unittest.TestCase):
     def test_other_numbers_are_not_sections(self):
         self.assertEqual(self.references("1050 Walnut St.", "30 days later", "1. Sale", "45. Not a section", "1.2 million"), ["1"])
 
+    def test_section_headings_without_a_dot(self):
+        self.assertEqual(
+            self.references("SECTION 1", "Sale of the Shares", "1.1 Price.", "SECTION 2", "Closing", "Section 3 General"),
+            ["1", "1.1", "2", "3"],
+        )
+        self.assertEqual(self.references("1. Sale", "Section 2 of the Act applies.", "2 Closings", "SECTION 40"), ["1"])
+
     def test_word_lists_that_restart_and_articles(self):
         document = Document()
         numbering = document.part.numbering_part.element

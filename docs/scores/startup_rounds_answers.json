@@ -1,0 +1,299 @@
+{
+  "about": [
+    "Correct answers for the second test on real agreements: six startup funding rounds from www.sec.gov, written before DealLint read them.",
+    "The code under test already has the four fixes that came out of the first test. None of these agreements was used to build it.",
+    "The agreements are real. The term sheets are not: they were written from the signed terms, because real ones are rarely published.",
+    "A random draw chose which reference and which definition to break. A drawn definition was skipped if the agreement defines the term twice or if removing it would also remove a deal term.",
+    "Claude wrote these answers from the agreements' text. No lawyer checked them.",
+    "A term marked with a note has no plain answer in the main text. For those, asking the reader to check is as good as a match. Terms that an agreement doesn't give are left out of its term sheet."
+  ],
+  "denim": {
+    "name": "Denim.LA, Series Seed, 2014",
+    "url": "https://www.sec.gov/Archives/edgar/data/1668010/000110465921153057/dbgi-20211223xex4d5.htm",
+    "terms": {
+      "company": {
+        "value": "Denim.LA",
+        "section": "Introduction"
+      },
+      "price_per_share": {
+        "value": "$0.271976161108161",
+        "section": "1.1(b)"
+      }
+    },
+    "wrong_term_sheet": {
+      "company": "Denim.NY",
+      "price_per_share": "$0.291976161108161"
+    },
+    "planted": [
+      {
+        "error": "wrong deal term",
+        "finds": "$0.281976161108161",
+        "old": "a purchase price of $0.271976161108161 per share",
+        "new": "a purchase price of $0.281976161108161 per share"
+      },
+      {
+        "error": "broken reference",
+        "finds": "2.38",
+        "old": "Subsection 2.8 of the Disclosure Schedule lists all registered",
+        "new": "Subsection 2.38 of the Disclosure Schedule lists all registered"
+      },
+      {
+        "error": "missing definition",
+        "finds": "Common Stock",
+        "old": " (the “Common Stock”)",
+        "new": ""
+      }
+    ]
+  },
+  "groundfloor": {
+    "name": "Groundfloor Finance, Series A, 2015",
+    "url": "https://www.sec.gov/Archives/edgar/data/1588504/000114420415068048/v425525_ex6-18.htm",
+    "terms": {
+      "company": {
+        "value": "Groundfloor Finance Inc.",
+        "section": "Introduction"
+      },
+      "investor": {
+        "value": "FinTech Ventures Fund, LLLP",
+        "section": "Introduction"
+      },
+      "price_per_share": {
+        "value": "$6.69",
+        "section": "1.1(b)"
+      },
+      "closing_date": {
+        "value": "November 24, 2015",
+        "section": "1.2(a)"
+      }
+    },
+    "wrong_term_sheet": {
+      "investor": "FinTech Growth Fund, LLLP",
+      "price_per_share": "$6.96",
+      "closing_date": "December 15, 2015"
+    },
+    "planted": [
+      {
+        "error": "wrong deal term",
+        "finds": "December 24, 2015",
+        "old": "on November 24, 2015, or at such other time",
+        "new": "on December 24, 2015, or at such other time"
+      },
+      {
+        "error": "broken reference",
+        "finds": "2.46",
+        "old": "Subsection 2.16(g) of the Disclosure Schedule sets forth each employee",
+        "new": "Subsection 2.46(g) of the Disclosure Schedule sets forth each employee"
+      },
+      {
+        "error": "missing definition",
+        "finds": "Offering End Date",
+        "old": " (the “Offering End Date”)",
+        "new": ""
+      }
+    ]
+  },
+  "ispecimen": {
+    "name": "iSpecimen, Series B, 2014",
+    "url": "https://www.sec.gov/Archives/edgar/data/1558569/000110465920141041/tm2035427d4_ex10-8.htm",
+    "terms": {
+      "company": {
+        "value": "iSpecimen Inc.",
+        "section": "Introduction"
+      },
+      "investor": {
+        "value": "OBF Investments, LLC",
+        "section": "1.3.3"
+      },
+      "price_per_share": {
+        "value": "$2.52019",
+        "section": "1.1.2"
+      },
+      "number_of_shares": {
+        "value": "3,174,362",
+        "section": "1.3.7",
+        "note": "1.1.2 says \"shall not exceed 3,174,365\", but 1.3.7 and Exhibit A say 3,174,362. That looks like a real mistake, so reporting 3,174,365 is not a false alarm."
+      },
+      "closing_date": {
+        "value": "August 22, 2014",
+        "section": "1.3.1"
+      },
+      "board_seats": {
+        "value": "1",
+        "section": "4.5"
+      }
+    },
+    "wrong_term_sheet": {
+      "price_per_share": "$2.25019",
+      "number_of_shares": "3,714,362",
+      "board_seats": "2"
+    },
+    "planted": [
+      {
+        "error": "wrong deal term",
+        "finds": "$2.62019",
+        "old": "at a purchase price of $2.52019 per share",
+        "new": "at a purchase price of $2.62019 per share"
+      },
+      {
+        "error": "broken reference",
+        "finds": "2.44",
+        "old": "Except as set forth on Section 2.14 of the Disclosure Schedule",
+        "new": "Except as set forth on Section 2.44 of the Disclosure Schedule"
+      },
+      {
+        "error": "missing definition",
+        "finds": "Convertible Notes",
+        "old": " (the “Convertible Notes”)",
+        "new": ""
+      }
+    ]
+  },
+  "pogotec": {
+    "name": "PogoTec, Series B, 2016",
+    "url": "https://www.sec.gov/Archives/edgar/data/1649430/000121390017012233/f1a2017ex3-8_pogotecinc.htm",
+    "terms": {
+      "company": {
+        "value": "PogoTec, Inc.",
+        "section": "Introduction"
+      },
+      "investor": {
+        "value": "Steve Schmidt",
+        "section": "Signature page",
+        "note": "One of several investors, each named only on a signature page."
+      },
+      "price_per_share": {
+        "value": "$5.24",
+        "section": "1.3(j)"
+      },
+      "number_of_shares": {
+        "value": "954,198",
+        "section": "1.3(n)"
+      }
+    },
+    "wrong_term_sheet": {
+      "company": "PogoTech, Inc.",
+      "price_per_share": "$5.42",
+      "number_of_shares": "945,198"
+    },
+    "planted": [
+      {
+        "error": "wrong deal term",
+        "finds": "945,198",
+        "old": "“Shares” means up to 954,198 shares",
+        "new": "“Shares” means up to 945,198 shares"
+      },
+      {
+        "error": "broken reference",
+        "finds": "2.7",
+        "old": "in accordance with Section 2.1 without any amendment",
+        "new": "in accordance with Section 2.7 without any amendment"
+      },
+      {
+        "error": "missing definition",
+        "finds": "Initial Public Offering",
+        "old": "(f) “Initial Public Offering” means",
+        "new": null
+      }
+    ]
+  },
+  "anebulo": {
+    "name": "Anebulo Pharmaceuticals, Series A, 2020",
+    "url": "https://www.sec.gov/Archives/edgar/data/1815974/000149315221007758/ex10-1.htm",
+    "terms": {
+      "company": {
+        "value": "Anebulo Pharmaceuticals, Inc.",
+        "section": "Introduction"
+      },
+      "investor": {
+        "value": "22NW, LP",
+        "section": "Exhibit A"
+      },
+      "price_per_share": {
+        "value": "$8.79120",
+        "section": "1.1(b)"
+      },
+      "number_of_shares": {
+        "value": "341,250",
+        "section": "Exhibit A"
+      }
+    },
+    "wrong_term_sheet": {
+      "investor": "24NW, LP",
+      "price_per_share": "$8.97120",
+      "number_of_shares": "431,250"
+    },
+    "planted": [
+      {
+        "error": "wrong deal term",
+        "finds": "314,250",
+        "old": "341,250",
+        "new": "314,250"
+      },
+      {
+        "error": "broken reference",
+        "finds": "1.8(c)",
+        "old": "obligated to purchase pursuant to Subsection 1.3(c) hereof",
+        "new": "obligated to purchase pursuant to Subsection 1.8(c) hereof"
+      },
+      {
+        "error": "missing definition",
+        "finds": "Person",
+        "old": "(j) “Person” means",
+        "new": null
+      }
+    ]
+  },
+  "rpx": {
+    "name": "RPX Corporation, Series B, 2009",
+    "url": "https://www.sec.gov/Archives/edgar/data/1509432/000119312511012087/dex1013.htm",
+    "terms": {
+      "company": {
+        "value": "RPX Corporation",
+        "section": "Introduction"
+      },
+      "investor": {
+        "value": "Index Ventures Growth I (Jersey), L.P.",
+        "section": "Signature page",
+        "note": "One of many investors, named only on a signature page, where the name is split over two lines."
+      },
+      "price_per_share": {
+        "value": "$3.0019",
+        "section": "1.1(c)"
+      },
+      "number_of_shares": {
+        "value": "11,745,893",
+        "section": "1.1(b)"
+      },
+      "closing_date": {
+        "value": "July 16, 2009",
+        "section": "1.2",
+        "note": "No later than 15 days after the date of the agreement, July 1, 2009. The cover page says July 15, 2009."
+      }
+    },
+    "wrong_term_sheet": {
+      "company": "RPX Holdings Corporation",
+      "price_per_share": "$3.1900",
+      "number_of_shares": "11,475,893"
+    },
+    "planted": [
+      {
+        "error": "wrong deal term",
+        "finds": "$3.1019",
+        "old": "for $3.0019 per share",
+        "new": "for $3.1019 per share"
+      },
+      {
+        "error": "broken reference",
+        "finds": "4.40",
+        "old": "this Section 4.10 shall not be amended",
+        "new": "this Section 4.40 shall not be amended"
+      },
+      {
+        "error": "missing definition",
+        "finds": "Related Party",
+        "old": " (a “Related Party”)",
+        "new": ""
+      }
+    ]
+  }
+}

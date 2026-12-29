@@ -90,7 +90,7 @@ def compare_terms(sheet_terms, agreement_terms, agreement):
                 findings.append(_unconfirmed(name, "term sheet", expected))
             continue
         if several and name == "investor":
-            findings += _compare_listed_investor(expected, lines)
+            findings += _compare_listed_investor(expected, stated, lines)
             continue
         if several and name == "number_of_shares":
             investor = sheet_terms["investor"].value
@@ -157,8 +157,10 @@ def _mismatch(name, value, sentence, section, paragraph, expected, shown=None, o
     )
 
 
-def _compare_listed_investor(expected, lines):
+def _compare_listed_investor(expected, stated, lines):
     """The term sheet's investor only has to be one of the investors in the agreement."""
+    if stated.value is not None and _same(stated.value, expected.value):  # it can be named only where it signs
+        return []
     if any(
         plain_name(expected.value) in plain_name(text)
         for _, section, text in lines if section in ("Introduction", SCHEDULE)
@@ -178,6 +180,12 @@ def _compare_listed_shares(expected, stated, row):
     """The term sheet can give one investor's shares or the whole round. Either one is fine."""
     if expected.value in (row.shares, stated.value):
         return []
+    if stated.value is None:  # the term sheet may give the round's total, which is not known
+        return [_note("unconfirmed_term", (
+            f"The term sheet says {_display('number_of_shares', expected.value)} shares, but this investor buys "
+            f"{_display('number_of_shares', row.shares)}, and the total for all investors could not be confirmed. "
+            "Please check the number of shares yourself."
+        ), "number_of_shares")]
     paragraph, text = row.place
     whole = stated.value if stated.value != row.shares else None
     return [_mismatch("number_of_shares", row.shares, text, SCHEDULE, paragraph, expected, whole=whole, can_fix=False)]

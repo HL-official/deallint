@@ -17,6 +17,8 @@ from deallint.revisions import accepted_text, is_removed
 
 # "4.2 Title", "Section 4.2. Title" or "4. Title" at the start of a paragraph. "100 Example Way" and "1.2 million" are not.
 TYPED_NUMBER = re.compile(r"\s*(?:(?:Section|SECTION)\s+)?(\d{1,2}(?:\.\d{1,2})+\.?|\d{1,2}\.)(?=\s*$|\s*[\[(\u201c\"]*[A-Z])")
+# "SECTION 4" on a line of its own, or "Section 4 Title". A whole number without a dot needs the word "Section".
+TYPED_SECTION = re.compile(r"\s*(?:Section|SECTION)\s+(\d{1,2})(?=\s*$|\s*[:\u2013\u2014-]?\s*[\[(\u201c\"]*[A-Z])")
 TYPED_LETTER = re.compile(r"\s*\(([a-z]{1,5}|[A-Z]{1,2}|\d{1,2})\)(?=\s|[A-Z\u201c])")
 
 PURCHASERS = re.compile(r"SCHEDULE\s+OF\s+(?:PURCHASER|INVESTOR)", re.IGNORECASE)
@@ -106,7 +108,7 @@ class _TypedNumbers:
 
     def read(self, text):
         """Return the full reference if the paragraph starts with a number, or None."""
-        match = TYPED_NUMBER.match(text)
+        match = TYPED_NUMBER.match(text) or TYPED_SECTION.match(text)
         if match:
             number = match.group(1).rstrip(".")
             if self._is_next(number):

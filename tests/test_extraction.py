@@ -65,13 +65,16 @@ class ExtractionTest(unittest.TestCase):
     def test_rejects_a_value_that_is_about_something_else(self):
         cases = {
             "price_per_share": ("It buys 1,000 shares, no par value per share, of the Company, for a purchase price of $6,000,000.", "$6,000,000"),
+            "price_per_share, par value": ("It sells common stock, par value $0.001 per share, to the Purchaser.", "$0.001"),
+            "price_per_share, par value first": ("It sells common stock, par value per share $0.001.", "$0.001"),
             "number_of_shares": ("37,502,000 shares of Preferred Stock are authorized.", "37,502,000"),
             "board_seats": ("The authorized size of the Board shall be eight (8) as of the Closing.", "8"),
             "company": ("The Company is and always has been a C corporation.", "The Company is and always has been a C corporation."),
             "investor": ("Each of the investors listed on Exhibit A buys shares.", "the investors listed on Exhibit A"),
         }
-        for name, answer in cases.items():
-            with self.subTest(name):
+        for case, answer in cases.items():
+            name = case.split(",")[0]
+            with self.subTest(case):
                 document = Document()
                 document.add_paragraph(answer[0])
                 self.assertIsNone(extract(document, **{name: answer})[name].value)
@@ -82,12 +85,26 @@ class ExtractionTest(unittest.TestCase):
             document.add_paragraph(sentence)
             self.assertEqual(extract(document, price_per_share=(sentence, "$1.20"))["price_per_share"].value, Decimal("1.20"))
 
-    def shares_in_schedule(self, *cells):
+    def test_accepts_a_price_after_the_par_value(self):
+        for stock in ("par value $0.001 per share", "no par value"):
+            sentence = f"It sells common stock, {stock}, $5.00 per share."
+            document = Document()
+            document.add_paragraph(sentence)
+            self.assertEqual(extract(document, price_per_share=(sentence, "$5.00"))["price_per_share"].value, 5)
+
+    def test_accepts_names_that_start_with_a_number_or_a_small_letter(self):
+        for name, accepted in (("5 Trivedi LLC", True), ("eBay Inc.", True), ("8 shares", False), ("each investor", False)):
+            document = Document()
+            document.add_paragraph(f"Investor: {name}")
+            value = extract(document, investor=(f"Investor: {name}", name))["investor"].value
+            self.assertEqual(value, name if accepted else None)
+
+    def shares_in_schedule(self, *cells, answer="9,000,000"):
         document = Document()
         for text in ("The price is $10.00 per share.", "IN WITNESS WHEREOF, they signed.", "SCHEDULE OF PURCHASERS", *cells):
             document.add_paragraph(text)
         return extract(
-            document, price_per_share=("The price is $10.00 per share.", "$10.00"), number_of_shares=("9,000,000", "9,000,000"),
+            document, price_per_share=("The price is $10.00 per share.", "$10.00"), number_of_shares=(answer, answer),
         )["number_of_shares"]
 
     def test_adds_up_the_schedule_of_purchasers(self):
@@ -95,6 +112,13 @@ class ExtractionTest(unittest.TestCase):
             self.assertEqual(self.shares_in_schedule("9,000,000", "1,000,000", *paid).value, 10_000_000)
         with_total_row = self.shares_in_schedule("9,000,000", "1,000,000", "10,000,000", "$100,000,000")
         self.assertEqual(with_total_row.value, 10_000_000)
+
+    def test_adds_up_the_schedule_when_the_model_gives_no_number(self):
+        cells = ("9,000,000", "1,000,000", "Total", "10,000,000")
+        term = self.shares_in_schedule(*cells, "$100,000,000", answer="")
+        self.assertEqual((term.value, term.sentence, term.section), (10_000_000, "10,000,000", "Schedule of Purchasers"))
+        self.assertIsNone(self.shares_in_schedule(*cells, "$70,000,000", answer="").value)
+        self.assertIsNone(self.shares_in_schedule("9,000,000", answer="").value)  # nothing to confirm it with
 
     def test_does_not_guess_a_total_that_does_not_match_the_price(self):
         self.assertIn("several numbers", self.shares_in_schedule("9,000,000", "1,000,000", "$70,000,000").problem)

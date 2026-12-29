@@ -7,8 +7,8 @@ from deallint.dates import read_dates
 from deallint.gaps import BLANK, explain_gap
 from deallint.model import CHARS_PER_TOKEN, CONTEXT, REPLY_TOKENS, ask_model
 from deallint.number_words import NUMBER_WORDS, words_to_number
-from deallint.schedule import SHARE_CELL, schedule_cells, total_shares
-from deallint.share_math import MONEY, NUMBER, PER_SHARE, amount
+from deallint.schedule import NAME_ENDING, SHARE_CELL, schedule_cells, share_counts, total_shares
+from deallint.share_math import MONEY, NUMBER, PAR_VALUE, PER_SHARE, amount
 from deallint.terms import BLANK_TERM, NOT_FOUND, Term
 from deallint.text import SCHEDULE, document_lines, sentences
 from deallint.words import ROLES
@@ -72,15 +72,24 @@ def extract_terms(document, ask=ask_model):
         terms = _read(lines, ask)
     else:
         terms = _combine(lines, [_read(part, ask, "part of a deal document") for part in parts], ask)
-    if terms["number_of_shares"].section == SCHEDULE:
+    if terms["number_of_shares"].section == SCHEDULE or terms["number_of_shares"].value is None:
         terms["number_of_shares"] = _total_shares(terms["number_of_shares"], terms["price_per_share"].value, lines)
     return {name: term if term.value is not None else explain_gap(name, term, lines) for name, term in terms.items()}
 
 
 def _total_shares(term, price, lines):
     """Return the number of shares in the whole deal, when the schedule of purchasers lists several."""
-    cells = [cell for _, cell in schedule_cells(lines)]
+    places = schedule_cells(lines)
+    cells = [cell for _, cell in places]
     total = total_shares(cells, price)
+    if term.value is None:  # the model could not choose between the numbers, but code can add them up
+        if total is None or len(share_counts(cells)) < 2:
+            return term
+        paragraph, cell = next(
+            (place for place in places if share_counts([place[1]]) == [total]),
+            next(place for place in places if share_counts([place[1]])),
+        )
+        return Term(total, cell, SCHEDULE, paragraph)
     if total is not None:
         return Term(total, term.sentence, term.section, term.paragraph)
     if not any(SHARE_CELL.fullmatch(cell) for cell in cells):
@@ -186,8 +195,12 @@ def _find_blank(kind, stated, copied, places):
 def _is_full_name(text):
     """False for "the Purchaser", or for a whole sentence given as a name."""
     words = re.sub(r"^the\s+", "", text.strip(), flags=re.IGNORECASE).split()
-    if not 0 < len(words) <= MAX_NAME_WORDS or not words[0][0].isupper() or " ".join(words).lower() in PARTY_LABELS:
+    if not 0 < len(words) <= MAX_NAME_WORDS or " ".join(words).lower() in PARTY_LABELS:
         return False
+    if not words[0][0].isupper():  # "5 Trivedi LLC" and "eBay Inc." are names, but "8 shares" is not
+        unusual = words[0][0].isdigit() or words[0] != words[0].lower()
+        if not (unusual and NAME_ENDING.search(text)):
+            return False
     # "The Company is and always has been ..." has many lowercase words. A name has "of" or "and" at most.
     return sum(word[0].islower() and word not in ("of", "and", "the", "for", "a", "an") for word in words) < 2
 
@@ -197,7 +210,8 @@ def _is_about(name, value, sentence):
     if name == "price_per_share":
         return any(
             PER_SHARE.match(sentence, money.end()) or PER_SHARE_BEFORE.search(sentence[:money.start()])
-            for money in MONEY.finditer(sentence) if amount(money)[0] == value
+            for money in MONEY.finditer(sentence)
+            if amount(money)[0] == value and not PAR_VALUE.search(sentence[:money.start()])
         )
     if name == "number_of_shares":
         return not OTHER_SHARES.search(sentence)

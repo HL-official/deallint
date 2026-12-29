@@ -11,7 +11,8 @@ SCALES = {"thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000}
 SHARES = re.compile(rf"(?<![$\d.,])({NUMBER})(?:\s+(million|billion))?\s+shares\b", re.IGNORECASE)
 MONEY = re.compile(rf"\$\s?({NUMBER})(?:\s+(thousand|million|billion))?", re.IGNORECASE)
 PER_SHARE = re.compile(r"\s*(?:per|a|for\s+each|/)\s*share\b", re.IGNORECASE)
-PAR_VALUE = re.compile(r"par\s+value\s+(?:of\s+)?$", re.IGNORECASE)
+# "par value $0.001" and "par value per share of $0.001", but not "no par value, $5.00 per share"
+PAR_VALUE = re.compile(r"(?<!\bno\s)(?<!\bwithout\s)\bpar\s+value(?:\s+per\s+share)?,?\s+(?:of\s+)?(?:US\s?)?$", re.IGNORECASE)
 
 
 def check_share_math(document):

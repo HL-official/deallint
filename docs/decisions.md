@@ -324,3 +324,12 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** reporting only the score on the contracts we wrote, and fixing problems before saving the first result.
 - **Why:** we built DealLint while looking at the other contracts, so their score is too kind. The first result on new ones is the fair number.
 - **Limits:** three agreements are few, and the term sheets were written from the signed terms, because real ones are rarely published.
+
+## 50. Fix general problems, then test on new agreements
+
+- **Picked:** fix the four problems from the first test that other agreements would have too, then test once on six startup rounds that DealLint had not seen. Both results are reported.
+- **Rejected:** reporting the first three agreements again as the new score, and replacing the first result.
+- **Why:** a fix always looks good on the agreement it was made for. Only new agreements show whether it helps.
+- **What we fixed:** "SECTION 1" on its own line is a section, a par value is not a price, a name can start with a number, and code adds up the investor table when the model can't choose a number.
+- **What the test showed:** no false alarms about sections any more, but "Subsection 2.8" is not checked, and a share count or price in an example can be taken for the deal's.
+- **Limits:** a random draw chose which references and definitions to break, but Claude wrote the term sheets and judged the results.

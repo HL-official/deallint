@@ -45,7 +45,7 @@ def total_shares(cells, price):
 
     A sum is only used if, at the price per share, it comes to the dollar amount in the same cells.
     """
-    counts = _share_counts(cells)
+    counts = share_counts(cells)
     if not counts:
         return None
     if len(counts) == 1:
@@ -77,7 +77,7 @@ def find_row(name, lines, price):
                 row.append((following[0], following[1].strip()))
         cells = [cell for _, cell in row]
         shares = total_shares(cells, price)
-        place = next((entry for entry in row if _share_counts([entry[1]])), row[0])
+        place = next((entry for entry in row if share_counts([entry[1]])), row[0])
         return Row(cells, shares, place)
     return None
 
@@ -87,7 +87,7 @@ def plain_name(name):
     return re.sub(r"[\s,.]+", "", name).lower()
 
 
-def _share_counts(cells):
+def share_counts(cells):
     """Return the numbers of shares in these cells, without zip codes, prices and other numbers."""
     matches = [match for cell in cells if not DOLLAR_CELL.fullmatch(cell) and (match := SHARE_CELL.fullmatch(cell))]
     clear = [match for match in matches if re.search(r",|shares|[a-z]", match.group(), re.IGNORECASE)]

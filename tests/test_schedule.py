@@ -76,6 +76,18 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual((finding.type, finding.found, finding.fix), ("share_count_mismatch", "3,000,000", None))
         self.assertIn("buys 3,000,000 shares of 8,000,000 in total", finding.message)
 
+    def test_asks_when_the_round_total_is_unknown(self):
+        finding, = compare(agreement(ROWS), "Alder Partners, LLC", 8_000_000, stated=None)
+        self.assertEqual(finding.type, "unconfirmed_term")
+        self.assertIn("this investor buys 3,000,000", finding.message)
+        self.assertEqual(compare(agreement(ROWS), "Alder Partners, LLC", 3_000_000, stated=None), [])
+
+    def test_accepts_an_investor_named_only_where_it_signs(self):
+        document = agreement(ROWS)
+        nothing = {name: Term(gap=NOT_FOUND) for name in TERMS}
+        sheet, terms = (nothing | {"investor": Term(name, "s")} for name in ("5 Trivedi LLC", "5 TRIVEDI, LLC"))
+        self.assertEqual([f.type for f in compare_terms(sheet, terms, document)], ["not_compared"])
+
     def test_an_investor_who_is_not_in_the_list(self):
         found = compare(agreement(ROWS), "Zephyr Capital, LLC", 8_000_000)
         self.assertEqual([f.type for f in found], ["unconfirmed_term"])
