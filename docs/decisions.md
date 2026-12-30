@@ -353,3 +353,9 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Rejected:** asking the model whether each term needs a definition, and showing fewer issues without a reason.
 - **Why:** about half of the drafting issues in six startup agreements were wrong, and all of those came from this one check. A rule is easy to explain and test, and every missing definition that was caught before is still caught.
 - **Limits:** the list of well-known names is never complete, and a law firm's name still looks like an undefined term. A missing definition isn't reported if an exhibit has the same name.
+
+## 54. One file to start everything
+
+- **Picked:** `start.command`, which works as a double-click in Finder and as a terminal command. It starts what isn't running yet, opens Word, and at the end stops only what it started.
+- **Rejected:** a separate Mac app, Docker, and running the setup automatically.
+- **Why:** a `.command` file needs nothing extra on a Mac. An Ollama that was already running may be in use by something else, so it's left alone. Installing certificates and packages is something the user should choose to do.

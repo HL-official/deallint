@@ -19,8 +19,9 @@ DealLint checks a stock purchase agreement (SPA) against its term sheet and flag
 - Run every check on the samples and score them: `./venv/bin/python scripts/check_samples.py`
 - Score the held-out contracts (about 6 minutes): `./venv/bin/python scripts/check_samples.py --held-out`
 - Check an agreement and save a copy with comments in `output/`: `./venv/bin/python -m deallint samples/spa_1.docx samples/term_sheet.docx`
-- Start the local service: `./venv/bin/python -m deallint.service`
+- Start everything and open Word: `./start.command` (or double-click it in Finder)
+- Start only the local service: `./venv/bin/python -m deallint.service`
 - Set up the sidebar once, from `addin/`: `npm install`, then `npm run certificate`
-- Start the sidebar, from `addin/`: `npm run dev`
+- Start only the sidebar, from `addin/`: `npm run dev`
 - Build the sidebar and check its manifest, from `addin/`: `npm run build && npm run check-manifest`
 - Test the sidebar's logic, from `addin/`: `npm test`

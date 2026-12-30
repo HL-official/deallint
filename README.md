@@ -55,14 +55,15 @@ mkdir -p ~/Library/Containers/com.microsoft.Word/Data/Documents/wef
 cp manifest.xml ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/
 ```
 
-**Start it**, with Ollama running, in two terminals:
+**Start it:** double-click `start.command` in Finder, or run it in a terminal:
 
 ```bash
-./venv/bin/python -m deallint.service   # from the deallint folder
-npm run dev                             # from the addin folder
+./start.command
 ```
 
-Open `samples/spa_1.docx` in Word, choose DealLint under **Home > Add-ins**, and pick `samples/term_sheet.docx`. A short agreement takes about a minute, and a full-length one a few minutes.
+It starts Ollama if needed, the checking service and the sidebar, and opens Word. If something is missing, it tells you what to do. Press Ctrl+C to stop.
+
+In Word, open `samples/spa_1.docx`, choose DealLint under **Home > Add-ins**, and pick `samples/term_sheet.docx`. A short agreement takes about a minute, and a full-length one a few minutes.
 
 **Without Word**, this saves a copy with comments in `output/`:
 
