@@ -70,7 +70,7 @@ class RevisionsTest(unittest.TestCase):
         self.assertEqual(accepted_text(paragraph), "Kept.")
 
     def test_same_text_as_before_without_tracked_changes(self):
-        for path in SAMPLES.glob("*.docx"):
+        for path in SAMPLES.glob("[!~]*.docx"):  # Word keeps a "~$" file next to an open document
             with self.subTest(path.name):
                 document = Document(path)
                 texts = [text for _, _, text in paragraphs_with_sections(document)]
