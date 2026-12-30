@@ -1,0 +1,85 @@
+# DealLint
+
+DealLint checks a stock purchase agreement against its term sheet, inside Microsoft Word. It runs on a local AI model, so your documents never leave your computer.
+
+<p>
+  <img src="docs/images/issues.png" width="340" alt="The DealLint sidebar: 4 of 6 deal terms match, with a wrong price and closing date and their corrections">
+  <img src="docs/images/terms.png" width="340" alt="The list of all six deal terms, with the two that differ from the term sheet corrected">
+</p>
+
+## What it checks
+
+**Against the term sheet:** company, investor, price per share, number of shares, closing date and board seats.
+
+**In the agreement itself:**
+- references to sections that don't exist
+- terms that are used but never defined
+- totals that don't equal shares × price
+- numbers whose words and figures differ, such as "thirty (45) days"
+- a party called by a name the agreement doesn’t define, such as "Investor" where it says "Purchaser"
+
+Click an issue to jump to the words in Word. DealLint makes each correction as a tracked change, and you can undo it.
+
+## How it works
+
+1. The model (`qwen3:8b`, through Ollama) finds the deal terms. It reads long agreements in parts.
+2. Code confirms that each answer is really in the document and is about the right thing. If it can't, DealLint asks you to check instead of guessing.
+3. Code does all the comparing. The drafting checks don't use the model at all.
+
+The sidebar is written in React and TypeScript, and the checks in Python with FastAPI. [docs/decisions.md](docs/decisions.md) explains each design choice and what was rejected.
+
+## Results
+
+On six signed startup agreements it had never seen, DealLint caught 24 of 35 deliberate errors, asked the reader to check 6 and missed 5.
+The term sheets were written from the signed terms. [All results, with every miss and false alarm](docs/scores/startup_rounds.txt).
+
+## Run it
+
+You need a Mac with Microsoft Word, Python 3.10 or later, Node.js 22.12 or later, and [Ollama](https://ollama.com). DealLint has only been tested in Word for Mac.
+
+**Set up once:**
+
+```bash
+git clone https://github.com/HL-official/deallint.git
+cd deallint
+ollama pull qwen3:8b
+python3 -m venv venv
+./venv/bin/pip install -r requirements.txt
+
+cd addin
+npm install
+npm run certificate   # Word only opens sidebars over HTTPS
+
+# Tell Word about the sidebar, then restart Word
+mkdir -p ~/Library/Containers/com.microsoft.Word/Data/Documents/wef
+cp manifest.xml ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/
+```
+
+**Start it**, with Ollama running, in two terminals:
+
+```bash
+./venv/bin/python -m deallint.service   # from the deallint folder
+npm run dev                             # from the addin folder
+```
+
+Open `samples/spa_1.docx` in Word, choose DealLint under **Home > Add-ins**, and pick `samples/term_sheet.docx`. A short agreement takes about a minute, and a full-length one a few minutes.
+
+**Without Word**, this saves a copy with comments in `output/`:
+
+```bash
+./venv/bin/python -m deallint samples/spa_1.docx samples/term_sheet.docx
+```
+
+**Run the tests:** `./venv/bin/python -m unittest discover tests`, and `npm test` in `addin/`.
+
+## Known limits
+
+- It reads Word files only, not PDFs.
+- It doesn't check exhibits, except the schedule of purchasers.
+- Some of the drafting issues it reports are false alarms, such as a law firm's name reported as an undefined term.
+- It misses a reference to the wrong section if that section exists, and parties that are swapped.
+- It isn't legal advice. A lawyer should still read the agreement.
+
+## License
+
+[MIT](LICENSE)

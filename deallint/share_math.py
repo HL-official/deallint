@@ -8,11 +8,19 @@ from deallint.text import paragraphs_with_sections, sentences
 NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"  # 10,000,000 or 1.20
 SCALES = {"thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000}
 
-SHARES = re.compile(rf"(?<![$\d.,])({NUMBER})(?:\s+(million|billion))?\s+shares\b", re.IGNORECASE)
+# Not the "1" in "Series A-1 Shares".
+SHARES = re.compile(rf"(?<![$\w.,-])({NUMBER})(?:\s+(million|billion))?\s+shares\b", re.IGNORECASE)
 MONEY = re.compile(rf"\$\s?({NUMBER})(?:\s+(thousand|million|billion))?", re.IGNORECASE)
 PER_SHARE = re.compile(r"\s*(?:per|a|for\s+each|/)\s*share\b", re.IGNORECASE)
 # "par value $0.001" and "par value per share of $0.001", but not "no par value, $5.00 per share"
 PAR_VALUE = re.compile(r"(?<!\bno\s)(?<!\bwithout\s)\bpar\s+value(?:\s+per\s+share)?,?\s+(?:of\s+)?(?:US\s?)?$", re.IGNORECASE)
+
+# Clues just before an amount "per share" that is not the price of the shares being bought.
+OTHER_AMOUNT = re.compile(
+    r"\b(?:dividends?|distributions?|exercise\s+price)\b[^.;]{0,60}$|\bconversion\s+(?:price|rate)\b[^.;]{0,120}$", re.IGNORECASE
+)
+# "By way of illustration, if a holder purchases 300,000 shares ..." has made-up numbers.
+EXAMPLE = re.compile(r"\b(?:for\s+(?:example|illustration)|by\s+way\s+of\s+(?:example|illustration)|hypothetical(?:ly)?)\b", re.IGNORECASE)
 
 
 def check_share_math(document):

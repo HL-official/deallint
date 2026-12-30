@@ -67,6 +67,8 @@ class ExtractionTest(unittest.TestCase):
             "price_per_share": ("It buys 1,000 shares, no par value per share, of the Company, for a purchase price of $6,000,000.", "$6,000,000"),
             "price_per_share, par value": ("It sells common stock, par value $0.001 per share, to the Purchaser.", "$0.001"),
             "price_per_share, par value first": ("It sells common stock, par value per share $0.001.", "$0.001"),
+            "price_per_share, conversion": ("Notes convert at a conversion rate of $1.00 per share.", "$1.00"),
+            "number_of_shares, example": ("For example, a holder may buy 300,000 shares.", "300,000"),
             "number_of_shares": ("37,502,000 shares of Preferred Stock are authorized.", "37,502,000"),
             "board_seats": ("The authorized size of the Board shall be eight (8) as of the Closing.", "8"),
             "company": ("The Company is and always has been a C corporation.", "The Company is and always has been a C corporation."),

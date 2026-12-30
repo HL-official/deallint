@@ -333,3 +333,23 @@ One entry per design choice: what we picked, what we rejected and why.
 - **What we fixed:** "SECTION 1" on its own line is a section, a par value is not a price, a name can start with a number, and code adds up the investor table when the model can't choose a number.
 - **What the test showed:** no false alarms about sections any more, but "Subsection 2.8" is not checked, and a share count or price in an example can be taken for the deal's.
 - **Limits:** a random draw chose which references and definitions to break, but Claude wrote the term sheets and judged the results.
+
+## 51. Check references to the agreement's own disclosure schedule
+
+- **Picked:** "Subsection 2.8" is checked like "Section 2.8". For "Section 2.8(c) of the Disclosure Schedule", only 2.8 has to exist in the agreement.
+- **Rejected:** treating the schedule as another document, and checking its letters too.
+- **Why:** these schedules use the agreement's section numbers, but can have paragraphs of their own under each one.
+- **Limit:** a wrong letter in such a reference isn't noticed.
+
+## 52. Skip numbers in examples
+
+- **Picked:** a sentence with "for example" or "by way of illustration" gives no price or share count. A conversion rate is not a price, and the "1" in "Series A-1 Shares" is not a number of shares.
+- **Rejected:** asking the model which numbers are examples.
+- **Why:** agreements say so in the same few ways, and a rule gives the same answer every time.
+
+## 53. Fewer false alarms about undefined terms
+
+- **Picked:** skip well-known names ("General Public License"), the names of attached exhibits, terms "as defined therein", and names cut off at "and".
+- **Rejected:** asking the model whether each term needs a definition, and showing fewer issues without a reason.
+- **Why:** about half of the drafting issues in six startup agreements were wrong, and all of those came from this one check. A rule is easy to explain and test, and every missing definition that was caught before is still caught.
+- **Limits:** the list of well-known names is never complete, and a law firm's name still looks like an undefined term. A missing definition isn't reported if an exhibit has the same name.

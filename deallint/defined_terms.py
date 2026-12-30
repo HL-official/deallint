@@ -2,12 +2,13 @@
 import re
 
 from deallint.findings import Finding
+from deallint.revisions import accepted_text
 from deallint.text import paragraphs_with_sections, sentence_at
 from deallint.words import ALWAYS_CAPITALIZED, OPENING_WORDS, ROLES
 
 QUOTED = re.compile(r"[\u201c\"]\s*([A-Z][^\u201c\u201d\"]*?)[,.]?\s*[\u201d\"]")  # definitions put the term in quotes
 
-WORD = r"[A-Z][A-Za-z]*(?:-[A-Za-z]+)*(?:(?<=s)['\u2019](?=\s+[A-Z]))?"  # also "Investors'" in "Investors' Rights Agreement"
+WORD = r"[A-Z][A-Za-z]*(?:-[A-Za-z0-9]+)*(?:(?<=s)['\u2019](?=\s+[A-Z]))?"  # also "Investors'" in "Investors' Rights Agreement"
 PHRASE = rf"{WORD}(?:\s+(?:of\s+)?{WORD})+"  # two or more capitalized words
 # "a Material Adverse Effect" is a term. Names such as "Lantern Robotics" have no such word before them.
 # A capital "A" counts only at the start of a sentence, so the "A" in "Series A Preferred Stock" does not.
@@ -23,12 +24,14 @@ NOT_TERMS = ALWAYS_CAPITALIZED.union(*ROLES)  # party words have their own check
 # Names that do follow "the" but need no definition.
 KNOWN_NAMES = re.compile(
     r"(?:United States|States? of [A-Z]|District of [A-Z]|City of [A-Z]|European Union|United Kingdom|United Nations|(?:Northern|Southern|Eastern|Western) District|Secretary of State|Internal Revenue (?:Code|Service)).*"
-    r"|Series [A-Z]|Form [A-Z]|Article \w+|British Columbia|Board of Directors|(?:Chief|Vice|Executive|General|Assistant)(?: [A-Z]\w+)* (?:Officer|President|Counsel|Secretary)"
+    r"|(?:Commonwealth|State Bar) of [A-Z].*|[A-Z]\w+ Secretary of State|.*\bAmended"  # "Second Amended and Restated Articles"
+    r"|Series [A-Z](?:-\d+)?|Form [A-Z](?:-\w+)?|Article \w+|British Columbia|Board of Directors|(?:Chief|Vice|Executive|General|Assistant)(?: [A-Z]\w+)* (?:Officer|President|Counsel|Secretary)"
 )
 # Laws and public bodies need no definition: "Resource Conservation and Recovery Act".
 PUBLIC_NAME = re.compile(
     r"\b(?:Act|Code|Law|Regulations?|Commission|Administration|Agency|Bureau|Court|Department|Treasury|"
-    r"Association|Standards Board|Exchange|Nasdaq|NYSE|Initiative|Convention|Treaty|Office of|List of)\b"
+    r"Association|Standards Board|Exchange|Nasdaq|NYSE|Initiative|Convention|Treaty|Office of|List of|Rules of|"
+    r"Public License|Bulletin Board|Board of Governors|Trademark Office|Accounting Principles)\b"
 )
 # A name that goes on after "and", "in" or a comma. "and the" starts a new name, so it stops there.
 LONG_NAME = re.compile(rf"{WORD}(?:(?:,?\s+(?:and|of|in|for|on)|,)?\s+{WORD})*")
@@ -39,8 +42,16 @@ EXPLAINED = re.compile(
     r"|,?\s+(?:(?:is|are)\s+)?(?:attached|in\s+(?:substantially\s+)?the\s+form)\b"
     r"|,?\s+(?:Inc|LLC|L\.L\.C|L\.?P|Ltd|Corp)\b"  # a company's name
     r"|,?\s+(?:dated|on\s+(?:[A-Z]+\s+)?Form)\b"
-    r"|,?\s*\(?\s*as\s+(?:such\s+term\s+is\s+)?defined\s+(?:in|by|under)\b"
+    r"|,?\s*\(?\s*as\s+(?:such\s+terms?\s+(?:is|are)\s+)?defined\s+(?:in|by|under|therein)\b"
 )
+# "Founder (as defined therein)" or "Competitor or FOIA Party (as such terms are defined in the Investors' Rights Agreement)"
+DEFINED_ELSEWHERE = re.compile(
+    rf"(?:\s+(?:or|and)\s+{WORD}(?:\s+{WORD})*)?,?\s*\(\s*as\s+(?:such\s+terms?\s+(?:is|are)\s+)?defined\s+(?:in|by|under|therein)\b"
+)
+# "Exhibit A - Schedule of Purchasers". The name can also be on the next line.
+ATTACHED = re.compile(r"\s*(?:EXHIBIT|SCHEDULE|ANNEX|APPENDIX)\s+[A-Z\d][\w-]{0,3}\b[\s:.\u2013\u2014-]*(.{0,100})$", re.IGNORECASE)
+FORM_OF = re.compile(r"(?:the\s+)?form\s+of\s+(?:the\s+)?", re.IGNORECASE)
+COMPANY = re.compile(r",?\s+(?:Inc|LLC|L\.L\.C|L\.?P|Ltd|Corp)\b")
 # The name of the agreement itself: "This Stock Purchase Agreement (this "Agreement")".
 OWN_NAME = re.compile(r"(.{0,200})\((?:this|the)\s+[\u201c\"]\s*Agreement", re.IGNORECASE | re.DOTALL)
 # "3.6 No Public Market." is a heading: every main word has a capital.
@@ -56,18 +67,21 @@ def check_undefined_terms(document):
 
     titles = [next((text for _, _, text in paragraphs if text.strip()), "")]
     titles += [match.group(1) for _, _, text in paragraphs for match in OWN_NAME.finditer(text)]
-    explained = _explained_names(paragraphs)
+    titles = [" ".join(title.split()) for title in titles]  # Word can put a non-breaking space in a name
+    explained = _explained_names(paragraphs) | _attached_names(document)
     undefined = {}  # singular form -> the words as first written
     for _, _, text in paragraphs:
         body = _after_heading(text)
         for match in TERM.finditer(text, body):
             phrase = match.group(1)
-            if _is_name(text, match.start(1), phrase, titles, defined) or _singular(phrase) in explained:
+            if _is_name(text, match.start(1), phrase, titles, defined) or _singular(phrase).lower() in explained:
                 continue
             if not _is_defined(phrase, defined):
                 undefined.setdefault(_singular(phrase), phrase)
         for match in SINGLE_TERM.finditer(text, body):
             word = match.group(1)
+            if _singular(word).lower() in explained:
+                continue
             if not {word, _singular(word)} & NOT_TERMS and not _is_defined(word, defined):
                 undefined.setdefault(_singular(word), word)
 
@@ -100,22 +114,46 @@ def _after_heading(text):
 
 def _is_name(text, start, phrase, titles, defined):
     """True for laws, public bodies, job titles, related documents that are defined, and the agreement's own name."""
+    phrase = " ".join(phrase.split())
     if KNOWN_NAMES.fullmatch(phrase) or phrase.isupper():
         return True
     if phrase.endswith("Agreement") and any(phrase.lower() in title.lower() for title in titles):
         return True
     whole = LONG_NAME.match(text, start).group()
+    if len(whole) > len(phrase) and _is_cut_off(text, start, whole):
+        return True
     return bool(PUBLIC_NAME.search(whole)) or _is_defined(whole, defined)
+
+
+def _is_cut_off(text, start, whole):
+    """True for "Judicial Arbitration" in "Judicial Arbitration and Mediation Services, Inc.",
+    and for part of the name of a usual document: "a Proprietary Information and Inventions Agreement"."""
+    if COMPANY.search(whole) or COMPANY.match(text, start + len(whole)):
+        return True
+    return whole.endswith("Agreement") and bool(re.search(r"\ban?\s+$", text[:start]))
 
 
 def _explained_names(paragraphs):
     """Return the names that the agreement explains where it uses them, without the usual definition."""
     return {
-        _singular(match.group())
+        _singular(match.group()).lower()
         for _, _, text in paragraphs
-        for match in re.finditer(PHRASE, text)
-        if EXPLAINED.match(text, match.end())
+        for match in re.finditer(rf"{PHRASE}|{WORD}", text)
+        if (EXPLAINED if len(match.group().split()) > 1 else DEFINED_ELSEWHERE).match(text, match.end())
     }
+
+
+def _attached_names(document):
+    """Return the names of the exhibits. A document that is attached needs no definition."""
+    lines = [text for paragraph in document.paragraphs if (text := accepted_text(paragraph).strip())]
+    names = set()
+    for line, following in zip(lines, [*lines[1:], ""]):
+        match = ATTACHED.match(line)
+        if match:
+            name = match.group(1) or following
+            if len(name.split()) > 1:
+                names.add(_singular(FORM_OF.sub("", name).lower()))
+    return names
 
 
 def _sentences_using(term, text, defined, titles):

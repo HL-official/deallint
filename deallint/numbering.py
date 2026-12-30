@@ -16,7 +16,8 @@ from deallint.revisions import accepted_text, is_removed
 
 
 # "4.2 Title", "Section 4.2. Title" or "4. Title" at the start of a paragraph. "100 Example Way" and "1.2 million" are not.
-TYPED_NUMBER = re.compile(r"\s*(?:(?:Section|SECTION)\s+)?(\d{1,2}(?:\.\d{1,2})+\.?|\d{1,2}\.)(?=\s*$|\s*[\[(\u201c\"]*[A-Z])")
+# A title can start with a section of a law: "2.22 83(b) Elections" or "2.23 409A Plans".
+TYPED_NUMBER = re.compile(r"\s*(?:(?:Section|SECTION)\s+)?(\d{1,2}(?:\.\d{1,2})+\.?|\d{1,2}\.)(?=\s*$|\s*[\[(\u201c\"]*[A-Z]|\s+\d+(?:\([a-z]\)|[A-Z]\b))")
 # "SECTION 4" on a line of its own, or "Section 4 Title". A whole number without a dot needs the word "Section".
 TYPED_SECTION = re.compile(r"\s*(?:Section|SECTION)\s+(\d{1,2})(?=\s*$|\s*[:\u2013\u2014-]?\s*[\[(\u201c\"]*[A-Z])")
 TYPED_LETTER = re.compile(r"\s*\(([a-z]{1,5}|[A-Z]{1,2}|\d{1,2})\)(?=\s|[A-Z\u201c])")

@@ -6,7 +6,7 @@ from decimal import Decimal
 from deallint.findings import Finding, Source, find_exact
 from deallint.dates import DATE, read_dates
 from deallint.schedule import find_row, has_several_investors, plain_name
-from deallint.share_math import MONEY, PAR_VALUE, PER_SHARE, SHARES, amount
+from deallint.share_math import EXAMPLE, MONEY, OTHER_AMOUNT, PAR_VALUE, PER_SHARE, SHARES, amount
 from deallint.text import SCHEDULE, document_lines, sentence_at, sentences
 from deallint.terms import BLANK_TERM, CONDITIONAL, NOT_FOUND
 
@@ -23,7 +23,6 @@ LABELS = {
 COMPANY_ENDING = r"(?:Incorporated|Inc|L\.?L\.?C|L\.?L\.?P|L\.?P|Corporation|Corp|Limited|Ltd)\b\.?"
 
 # Clues in the words just before a match.
-OTHER_AMOUNT = re.compile(r"\b(?:dividends?|distributions?|exercise\s+price)\b[^.;]{0,60}$", re.IGNORECASE)
 OTHER_COMPANY = re.compile(  # "its manager, Northfield Ventures Management, LLC"
     r"\b(?:affiliates?|parent|subsidiary|manager|advis[eo]r|general\s+partner|management\s+company),?\s+$", re.IGNORECASE
 )
@@ -200,6 +199,8 @@ def _every_price(lines):
             if PER_SHARE.match(text, money.end()) and not PAR_VALUE.search(before) and not OTHER_AMOUNT.search(before):
                 value, _ = amount(money)
                 sentence = sentence_at(text, money.start())
+                if EXAMPLE.search(sentence):
+                    continue
                 mentions.append((value, _display("price_per_share", value), sentence, section, paragraph))
     return mentions
 
@@ -211,6 +212,8 @@ def _every_share_count(lines):
     mentions = []
     for paragraph, section, text in lines:
         for sentence in sentences(text):
+            if EXAMPLE.search(sentence):
+                continue
             for position, match in enumerate(SHARES.finditer(sentence)):
                 defined = position == 0 and SHARES_MEANS.search(sentence[:match.start()])
                 # A capital marks the shares in this deal: "10,000,000 Shares at $1.20".

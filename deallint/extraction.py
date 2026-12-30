@@ -8,7 +8,7 @@ from deallint.gaps import BLANK, explain_gap
 from deallint.model import CHARS_PER_TOKEN, CONTEXT, REPLY_TOKENS, ask_model
 from deallint.number_words import NUMBER_WORDS, words_to_number
 from deallint.schedule import NAME_ENDING, SHARE_CELL, schedule_cells, share_counts, total_shares
-from deallint.share_math import MONEY, NUMBER, PAR_VALUE, PER_SHARE, amount
+from deallint.share_math import EXAMPLE, MONEY, NUMBER, OTHER_AMOUNT, PAR_VALUE, PER_SHARE, amount
 from deallint.terms import BLANK_TERM, NOT_FOUND, Term
 from deallint.text import SCHEDULE, document_lines, sentences
 from deallint.words import ROLES
@@ -207,11 +207,14 @@ def _is_full_name(text):
 
 def _is_about(name, value, sentence):
     """True if the sentence gives this value for this term, not for something close to it."""
+    if name in ("price_per_share", "number_of_shares") and EXAMPLE.search(sentence):
+        return False
     if name == "price_per_share":
         return any(
             PER_SHARE.match(sentence, money.end()) or PER_SHARE_BEFORE.search(sentence[:money.start()])
             for money in MONEY.finditer(sentence)
-            if amount(money)[0] == value and not PAR_VALUE.search(sentence[:money.start()])
+            if amount(money)[0] == value
+            and not PAR_VALUE.search(sentence[:money.start()]) and not OTHER_AMOUNT.search(sentence[:money.start()])
         )
     if name == "number_of_shares":
         return not OTHER_SHARES.search(sentence)

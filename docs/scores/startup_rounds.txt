@@ -1,4 +1,4 @@
-First and only run on six startup funding rounds that DealLint had not seen, 2026-12-29.
+First run on six startup funding rounds that DealLint had not seen, 2026-12-29.
 
 The code already had the four fixes from the first test (real_contracts.txt). The code and the answers
 (startup_rounds_answers.json) were frozen before the run. The agreements are real. The term sheets were
@@ -49,7 +49,13 @@ THE FIRST THREE AGREEMENTS AGAIN, AFTER THE FIXES (not a fair score, because the
   False alarms in the original agreements: 7 (before: 17)
   This run was made just before one last small fix, for an investor named only on a signature page.
 
-Full output:
+THE SAME SIX AGREEMENTS AGAIN, AFTER THREE MORE FIXES (not a fair score, because the fixes were made for them)
+  Errors on purpose: 28 of 35 caught, 6 "please check", 1 missed (before: 24, 6 and 5)
+  Terms on correct term sheets: 18 match, 6 "please check", 1 differs, which is the real conflict in iSpecimen
+  False alarms in the original agreements: 27 (before: 35), then 4 after the check for undefined terms learned to skip
+  well-known names, attached exhibits, and terms that are defined in another document
+
+Full output of the first run:
 
 
 ===== Denim.LA, Series Seed, 2014

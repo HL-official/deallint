@@ -145,6 +145,13 @@ class ComparisonTest(unittest.TestCase):
         )
         self.assertEqual([f.found for f in found], ["April 15, 2027"])
 
+    def test_skips_examples_conversion_rates_and_names_with_a_number(self):
+        self.assertEqual(compare(
+            "The sale of the Series A-1 Shares takes place today.",
+            "By way of illustration, if a holder agrees to purchase 300,000 shares at $9.00 per share, it pays more.",
+            "Notes convert at the conversion rate of one share of Series A-1 Preferred Stock for each $1.00 per share of principal.",
+        ), [])
+
     def test_no_reminder_when_code_finds_the_share_count_itself(self):
         unread = Term(problem="could not be confirmed")
         self.assertEqual(compare("The Purchaser pays for 10,000,000 Shares at $1.20 per Share.", number_of_shares=unread), [])

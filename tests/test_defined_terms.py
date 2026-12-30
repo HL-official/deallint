@@ -46,6 +46,11 @@ class DefinedTermsTest(unittest.TestCase):
         definitions = '"Series A Preferred Stock" means the Series A preferred stock.'
         self.assertEqual(undefined(definitions, "It holds Series A Preferred Stock."), [])
 
+    def test_series_a_1_is_one_name(self):
+        definitions = "It sells preferred stock (the \u201cSeries A-1 Preferred Stock\u201d and the \u201cSeries A-1 Shares\u201d)."
+        self.assertEqual(undefined(definitions, "The Series A-1 Preferred Stock and the Series A-1 Shares are new. It files the Form S-1."), [])
+        self.assertEqual(undefined(definitions, "It sells the Series B-1 Shares."), ["Series B-1 Shares"])
+
     def test_reports_part_of_a_longer_term_only_when_used_alone(self):
         definitions = '"Series A Preferred Stock" means the Series A preferred stock.'
         found = undefined(definitions, "It holds Series A Preferred Stock.", "A Preferred Stock dividend is paid.")
@@ -111,6 +116,36 @@ class DefinedTermsTest(unittest.TestCase):
             "It signed the Mutual Nondisclosure Agreement, dated as of April 22, 2019. (k)No General Solicitation.",
             "It votes all Shareholders\u2019 Shares.", "(k)No General Solicitation. The Company did not advertise.",
         ), ["General Solicitation"])  # the one in the middle of a paragraph
+
+    def test_skips_well_known_names(self):
+        self.assertEqual(undefined(
+            '"Board" means the board.',
+            "It uses no General Public License code and follows the Rules of Professional Conduct of the State Bar of California.",
+            "It files the Second Amended and Restated Charter with the Delaware Secretary of State, or any State.",
+            "Disputes go to the Judicial Arbitration and Mediation Services, Inc. in the Commonwealth of Massachusetts.",
+        ), [])
+
+    def test_skips_terms_defined_in_another_document(self):
+        text = "Each Founder (as defined therein) signs, and it is not a Competitor or FOIA Party (as such terms are defined in the Charter)."
+        self.assertEqual(undefined('"Board" means the board.', text), [])
+        self.assertEqual(undefined('"Board" means the board.', "It sells any Milestone Shares, as defined below."), ["Milestone Shares"])
+
+    def test_skips_exhibits_by_name(self):
+        contract = ['"Board" means the board.', "It is listed on the Schedule of Purchasers.", "IN WITNESS WHEREOF, they signed."]
+        for exhibit in (["Exhibit A \u2013 SCHEDULE OF PURCHASERS"], ["Exhibit A -", "Schedule of Purchasers"]):
+            self.assertEqual(undefined(*contract, *exhibit), [])
+        self.assertEqual(undefined(*contract), ["Schedule of Purchasers"])
+
+    def test_reads_non_breaking_spaces_in_its_own_name(self):
+        self.assertEqual(undefined(
+            "THIS SERIES\u00a0A STOCK PURCHASE AGREEMENT (this \u201cAgreement\u201d) is made today.",
+            "The parties executed this Series\u00a0A Stock Purchase Agreement.",
+        ), [])
+
+    def test_a_cut_off_name_is_not_a_term(self):
+        board = '"Board" means the board.'
+        self.assertEqual(undefined(board, "Each employee signed a Proprietary Information and Inventions Agreement."), [])
+        self.assertTrue(undefined(board, "It signs the Registration Rights and Lockup Agreement."))
 
     def test_losses_and_loss_are_one_term(self):
         self.assertEqual(undefined("the costs (\u201cLosses\u201d) are paid.", "If a Loss occurs, it pays."), [])
