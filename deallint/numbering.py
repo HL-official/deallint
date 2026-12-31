@@ -22,6 +22,10 @@ TYPED_NUMBER = re.compile(r"\s*(?:(?:Section|SECTION)\s+)?(\d{1,2}(?:\.\d{1,2})+
 TYPED_SECTION = re.compile(r"\s*(?:Section|SECTION)\s+(\d{1,2})(?=\s*$|\s*[:\u2013\u2014-]?\s*[\[(\u201c\"]*[A-Z])")
 TYPED_LETTER = re.compile(r"\s*\(([a-z]{1,5}|[A-Z]{1,2}|\d{1,2})\)(?=\s|[A-Z\u201c])")
 
+BARE_NUMBER = re.compile(r"\s*\d{1,3}\.\s*$")  # "2." on a line of its own
+TITLED_NUMBER = re.compile(r"\s*\d{1,2}\.\s*[A-Z]")  # "2. Closing"
+SIGNING = re.compile(r"\bIN\s+WITNESS\s+WHEREOF\b", re.IGNORECASE)
+
 PURCHASERS = re.compile(r"SCHEDULE\s+OF\s+(?:PURCHASER|INVESTOR)", re.IGNORECASE)
 EXHIBIT = re.compile(r"(?:EXHIBIT|SCHEDULE|ANNEX|APPENDIX)\s+(?:[A-Z]|\d|OF\b).{0,60}$", re.IGNORECASE)  # a short line
 
@@ -51,7 +55,7 @@ def main_end(document):
     signed = False
     for index, paragraph in enumerate(document.paragraphs):
         text = accepted_text(paragraph).strip()
-        if re.search(r"\bIN\s+WITNESS\s+WHEREOF\b", text, re.IGNORECASE):
+        if SIGNING.search(text):
             signed = True
         elif signed and EXHIBIT.match(text):
             return index
@@ -67,6 +71,8 @@ def read_numbers(document):
     result = []
     restarted = set()
     typed = _TypedNumbers()
+    # If the sections have their titles on the same line, a number alone is a page number or a table of contents.
+    titled = sum(bool(TITLED_NUMBER.match(accepted_text(p))) for p in document.paragraphs[:end]) >= 2
 
     for index, paragraph in enumerate(document.paragraphs):
         if index >= end:
@@ -76,6 +82,8 @@ def read_numbers(document):
         num_id, level = _list_and_level(paragraph)
         if num_id not in lists or level not in lists[num_id][1]:
             text = accepted_text(paragraph)
+            if titled and BARE_NUMBER.match(text):
+                continue
             reference = typed.read(text)
             if reference:
                 result.append(NumberedParagraph(index, reference, reference, text))

@@ -3,7 +3,7 @@ import re
 
 from deallint.defined_terms import QUOTED, find_definitions
 from deallint.findings import Finding, Source, find_exact
-from deallint.text import paragraphs_with_sections, sentence_at
+from deallint.text import before_signatures, paragraphs_with_sections, sentence_at
 from deallint.words import OPENING_WORDS, ROLES
 
 PARTY_WORD = re.compile(rf"\b({'|'.join(sorted(set().union(*ROLES)))})s?\b")
@@ -17,7 +17,7 @@ def check_party_terms(document):
         raise ValueError("No party definitions found, so party words cannot be checked.")
 
     findings = []
-    for index, section, text in paragraphs:
+    for index, section, text in before_signatures(paragraphs):
         reported = set()
         for match in PARTY_WORD.finditer(text):
             word = match.group(1)

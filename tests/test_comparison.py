@@ -8,7 +8,7 @@ from pathlib import Path
 from docx import Document
 
 from deallint.checks import check_agreement
-from deallint.comparison import compare_terms
+from deallint.comparison import compare_terms, score_terms
 from deallint.findings import Source
 from deallint.terms import BLANK_TERM, CONDITIONAL, NOT_FOUND, Term
 
@@ -131,6 +131,38 @@ class ComparisonTest(unittest.TestCase):
             "It agreed to issue 900 shares of Common Stock to its founder.",
             "Under the Purchase Agreement it has 950 shares.",
         ), [])
+
+    def test_shares_sold_in_parts(self):
+        parts = ["The Purchaser shall purchase 6,000,000 Shares.", "Later it shall purchase another {} Shares."]
+        self.assertEqual(compare(parts[0], parts[1].format("4,000,000")), [])
+        self.assertEqual(len(compare(parts[0], parts[1].format("5,000,000"))), 2)
+
+    def test_the_most_shares_that_can_be_sold(self):
+        text = "The aggregate number of Shares sold at all Closings shall not exceed {} shares."
+        self.assertEqual(compare(text.format("10,000,000")), [])
+        self.assertEqual([f.found for f in compare(text.format("10,500,000"))], ["10,500,000"])
+
+    def test_a_match_shows_the_confirmed_value(self):
+        document = Document()
+        for text in ("The Purchaser shall purchase 6,000,000 Shares.", "Later it shall purchase another 4,000,000 Shares."):
+            document.add_paragraph(text)
+        terms = SHEET | {"number_of_shares": Term(Decimal(6_000_000), "The Purchaser shall purchase 6,000,000 Shares.", "Introduction", 0)}
+        result = next(r for r in score_terms(SHEET, terms, compare_terms(SHEET, terms, document)) if r.name == "number_of_shares")
+        self.assertEqual((result.status, result.agreement), ("match", "10,000,000"))
+
+    def test_each_series_has_its_own_price(self):
+        text = "It buys Series Seed-1 Preferred Stock at {} per share and Series Seed-2 Preferred Stock at $0.90 per share."
+        self.assertEqual(compare(text.format("$1.20")), [])
+        self.assertEqual(len(compare(text.format("$1.30"))), 2)
+        self.assertEqual(len(compare("It costs $1.20 per share, and later $0.90 per share.")), 1)
+
+    def test_an_investor_named_only_where_it_signs(self):
+        contract = ["Made by the investors listed on Exhibit A (the \u201cPurchasers\u201d).", "1. Sale", "IN WITNESS WHEREOF, they signed.", "{}"]
+        unknown = Term(None, problem="It could not be confirmed.")
+        found = compare(*contract[:3], "NORTHFIELD VENTURES FUND I, L.P.", investor=unknown)
+        self.assertEqual([f for f in found if f.term == "investor"], [])
+        found = compare(*contract[:3], "NORTHFIELD VENTURES FUND II, L.P.", investor=unknown)
+        self.assertEqual([f.term for f in found if f.term == "investor"], ["investor"])
 
     def test_checks_common_stock_when_that_is_the_deal(self):
         found = compare("The Purchaser agrees to purchase 900 shares of Common Stock.")

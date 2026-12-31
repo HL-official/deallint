@@ -8,7 +8,7 @@ from deallint.gaps import BLANK, explain_gap
 from deallint.model import CHARS_PER_TOKEN, CONTEXT, REPLY_TOKENS, ask_model
 from deallint.number_words import NUMBER_WORDS, words_to_number
 from deallint.schedule import NAME_ENDING, SHARE_CELL, schedule_cells, share_counts, total_shares
-from deallint.share_math import EXAMPLE, MONEY, NUMBER, OTHER_AMOUNT, PAR_VALUE, PER_SHARE, amount
+from deallint.share_math import AUTHORIZED, EXAMPLE, MONEY, NUMBER, OTHER_AMOUNT, PAR_VALUE, PER_SHARE, amount
 from deallint.terms import BLANK_TERM, NOT_FOUND, Term
 from deallint.text import SCHEDULE, document_lines, sentences
 from deallint.words import ROLES
@@ -45,10 +45,10 @@ _ANSWER = {
 }
 SCHEMA = {"type": "object", "properties": {name: _ANSWER for name in TERMS}, "required": list(TERMS)}
 
-COUNT = re.compile(rf"(?<![$\d.,])({NUMBER})(?:\s+(thousand|million|billion))?", re.IGNORECASE)
+COUNT = re.compile(rf"(?<![$\w.,-])({NUMBER})(?:\s+(thousand|million|billion))?", re.IGNORECASE)
 # A value can be in the document and still be about something else. These catch the usual mix-ups.
 PER_SHARE_BEFORE = re.compile(r"per\s+share\b[^$]{0,30}$", re.IGNORECASE)  # "Price per share: $1.20"
-OTHER_SHARES = re.compile(r"\b(?:authorized|outstanding|reserved)\b", re.IGNORECASE)
+OTHER_SHARES = re.compile(rf"\b(?:{AUTHORIZED}|outstanding|reserved)\b", re.IGNORECASE)
 BOARD = re.compile(r"\b(?:board|directors?|designat\w+)\b", re.IGNORECASE)
 WHOLE_BOARD = re.compile(
     r"\bsize\s+of\s+the\b[^.]{0,40}\bboard\b|\bboard\b[^.]{0,60}\b(?:consists?|comprised|composed)\s+of\b", re.IGNORECASE

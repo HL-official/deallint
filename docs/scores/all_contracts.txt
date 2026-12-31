@@ -1,0 +1,849 @@
+All 14 real agreements with the current version of DealLint, 2026-12-30.
+
+DealLint was tested on these agreements in three rounds, and improved after each one. So these results show what the
+current version does on them, not how it would do on new agreements. The first run of each round is in
+real_contracts.txt, startup_rounds.txt and new_startups.txt.
+The agreements are real. The term sheets were written from the signed terms. No lawyer checked the results.
+
+ERRORS ON PURPOSE: 69 of 83 caught, 11 pointed out as "please check", 3 missed
+  Round 1, 3 agreements:  14 of 18, 2 "please check", 2 missed
+  Round 2, 6 agreements:  29 of 35, 6 "please check", 0 missed
+  Round 3, 5 agreements:  26 of 30, 3 "please check", 1 missed
+  Anebulo's planted share count counts as "please check". The script below prints it as "NOT CAUGHT".
+
+TERMS THAT SHOULD MATCH: 65 terms in 14 correct term sheets
+  52 match, 11 "please check", 2 differ. Both differences look like real mistakes in the signed agreements:
+  iSpecimen gives two share counts (3,174,365 and 3,174,362), and SANUWAVE ends on May 8, before its own date of May 14.
+
+THE THREE MISSES
+  OMX: a reference to Section 4.9, which exists
+  SANUWAVE "Commission" and Tivic "Securities Act": treated as names that need no definition
+
+ROUND 3
+
+===== Aratana Therapeutics, Series A, 2010
+
+  --- correct term sheet
+    company          match      term sheet: Aratana Therapeutics, Inc. | agreement: ARATANA THERAPEUTICS, INC.
+    investor         match      term sheet: Avalon Ventures IX, L.P. | agreement: AVALON VENTURES IX, L.P.
+    price_per_share  match      term sheet: $1.00 | agreement: $1.00
+    number_of_shares match      term sheet: 20,000,000 | agreement: None
+    closing_date     match      term sheet: December 27, 2010 | agreement: December 27, 2010
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues: 2
+    [1.5(a)] undefined_term: “Majority Holders” is used here but never defined.
+    [2.3(a)] undefined_term: “Series A-1 Preferred Stock” is used here but never defined.
+
+  --- wrong term sheet
+    company          match      term sheet: Aratana Therapeutics, Inc. | agreement: ARATANA THERAPEUTICS, INC.
+    investor         differs    term sheet: Avalon Ventures XI, L.P. | agreement: Avalon Ventures IX, L.P.
+    price_per_share  differs    term sheet: $1.10 | agreement: $1.00
+    number_of_shares differs    term sheet: 22,000,000 | agreement: 20,000,000
+    closing_date     match      term sheet: December 27, 2010 | agreement: December 27, 2010
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] share_count_mismatch: The number of shares here is 20,000,000, but the term sheet says 22,000,000.
+    [1.2] price_mismatch: The price per share here is $1.00, but the term sheet says $1.10.
+    [1.4(a)] price_mismatch: The price per share here is $1.00, but the term sheet says $1.10.
+    [1.8] party_name_mismatch: The investor name here is Avalon Ventures IX, L.P., but the term sheet says Avalon Ventures XI, L.P.
+    [6.12] party_name_mismatch: The investor name here is AVALON VENTURES IX, L.P., but the term sheet says Avalon Ventures XI, L.P.
+    [6.12] party_name_mismatch: The investor name here is Avalon Ventures IX GP, LLC, but the term sheet says Avalon Ventures XI, L.P.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    CAUGHT: investor Avalon Ventures XI, L.P.
+    CAUGHT: price_per_share $1.10
+    CAUGHT: number_of_shares 22,000,000
+
+  --- errors planted in the agreement
+    company          match      term sheet: Aratana Therapeutics, Inc. | agreement: ARATANA THERAPEUTICS, INC.
+    investor         match      term sheet: Avalon Ventures IX, L.P. | agreement: AVALON VENTURES IX, L.P.
+    price_per_share  differs    term sheet: $1.00 | agreement: $1.10
+    number_of_shares match      term sheet: 20,000,000 | agreement: None
+    closing_date     match      term sheet: December 27, 2010 | agreement: December 27, 2010
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.2] price_mismatch: The price per share here is $1.10, but the term sheet says $1.00.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues that were not there before: 2
+    [2.16] undefined_term: “Hazardous Materials” is used here but never defined.
+    [6.8] broken_cross_reference: This refers to Section 6.38, but the document has no Section 6.38.
+    CAUGHT: wrong deal term, $1.10
+    CAUGHT: broken reference, 6.38
+    CAUGHT: missing definition, Hazardous Materials
+
+===== ValveXchange, Series A, 2011
+
+  --- correct term sheet
+    company          match      term sheet: ValveXchange, Inc. | agreement: ValveXchange, Inc
+    investor         match      term sheet: CryoLife, Inc. | agreement: CryoLife, Inc.
+    price_per_share  match      term sheet: $1.46973 | agreement: $1.46973
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     match      term sheet: July 6, 2011 | agreement: July 6, 2011
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares, number of board seats.
+    drafting issues: 5
+    [1.3] undefined_term: “Management Rights Letter” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(c)] undefined_term: “Preferred Stock” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          differs    term sheet: ValveExchange, Inc. | agreement: ValveXchange, Inc
+    investor         match      term sheet: CryoLife, Inc. | agreement: CryoLife, Inc.
+    price_per_share  differs    term sheet: $1.49673 | agreement: $1.46973
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     differs    term sheet: July 16, 2011 | agreement: July 6, 2011
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] closing_date_mismatch: The closing date here is July 6, 2011, but the term sheet says July 16, 2011.
+    [Introduction] party_name_mismatch: The company name here is ValveXchange, Inc, but the term sheet says ValveExchange, Inc.
+    [1.1(b)] price_mismatch: The price per share here is $1.46973, but the term sheet says $1.49673.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares, number of board seats.
+    CAUGHT: company ValveExchange, Inc.
+    CAUGHT: price_per_share $1.49673
+    CAUGHT: closing_date July 16, 2011
+
+  --- errors planted in the agreement
+    company          match      term sheet: ValveXchange, Inc. | agreement: ValveXchange, Inc
+    investor         match      term sheet: CryoLife, Inc. | agreement: CryoLife, Inc.
+    price_per_share  match      term sheet: $1.46973 | agreement: $1.46973
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     differs    term sheet: July 6, 2011 | agreement: July 16, 2011
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.2(a)] closing_date_mismatch: The closing date here is July 16, 2011, but the term sheet says July 6, 2011.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares, number of board seats.
+    drafting issues that were not there before: 20
+    [1.1(a)] undefined_term: “Initial Closing” is used here but never defined.
+    [1.1(b)] undefined_term: “Initial Closing” is used here but never defined.
+    [1.3] undefined_term: “Initial Closing” is used here but never defined.
+    [1.5(d)] undefined_term: “Initial Closing” is used here but never defined.
+    [1.5(e)] undefined_term: “Initial Closing” is used here but never defined.
+    [1.5(i)] undefined_term: “Initial Closing” is used here but never defined.
+    [1.5(m)] undefined_term: “Initial Closing” is used here but never defined.
+    [1.5(o)] undefined_term: “Initial Closing” is used here but never defined.
+    [1.5(q)] undefined_term: “Initial Closing” is used here but never defined.
+    [2] undefined_term: “Initial Closing” is used here but never defined.
+    [2.2(a)] undefined_term: “Initial Closing” is used here but never defined.
+    [2.2(a)(i)] undefined_term: “Initial Closing” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Initial Closing” is used here but never defined.
+    [2.2(c)] undefined_term: “Initial Closing” is used here but never defined.
+    [2.6] undefined_term: “Initial Closing” is used here but never defined.
+    [4] undefined_term: “Initial Closing” is used here but never defined.
+    [4.5] undefined_term: “Initial Closing” is used here but never defined.
+    [5] undefined_term: “Initial Closing” is used here but never defined.
+    [6.10] broken_cross_reference: This refers to Subsection 6.40, but the document has no Subsection 6.40.
+    [6.10] undefined_term: “Initial Closing” is used here but never defined.
+    CAUGHT: wrong deal term, July 16, 2011
+    CAUGHT: broken reference, 6.40
+    CAUGHT: missing definition, Initial Closing
+
+===== Lectrefy, Series Seed, 2018
+
+  --- correct term sheet
+    company          match      term sheet: Lectrefy Inc. | agreement: LECTREFY INC.
+    investor         match      term sheet: Lee Aerospace, Inc. | agreement: Lee Aerospace, Inc.
+    price_per_share  match      term sheet: $1.00 | agreement: $1.00
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     check      term sheet: August 1, 2018 | agreement: None
+    board_seats      match      term sheet: 2 | agreement: 2
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “August 1, 2018” could not be confirmed in the document.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares.
+    drafting issues: 3
+    [4] undefined_term: “Amendment Date” is used here but never defined.
+    [7.1(c)] undefined_term: “Seed Board Designee” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: Lectrefy Inc. | agreement: LECTREFY INC.
+    investor         differs    term sheet: Lee Aviation, Inc. | agreement: Lee Aerospace, Inc.
+    price_per_share  differs    term sheet: $1.10 | agreement: $1.00
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     check      term sheet: September 1, 2018 | agreement: None
+    board_seats      match      term sheet: 2 | agreement: 2
+    [3] price_mismatch: The price per share here is $1.00, but the term sheet says $1.10.
+    [8.12] party_name_mismatch: The investor name here is Lee Aerospace, Inc., but the term sheet says Lee Aviation, Inc.
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “August 1, 2018” could not be confirmed in the document.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares.
+    CAUGHT: investor Lee Aviation, Inc.
+    CAUGHT: price_per_share $1.10
+    NOT CAUGHT, status check: closing_date September 1, 2018
+
+  --- errors planted in the agreement
+    company          match      term sheet: Lectrefy Inc. | agreement: LECTREFY INC.
+    investor         match      term sheet: Lee Aerospace, Inc. | agreement: Lee Aerospace, Inc.
+    price_per_share  differs    term sheet: $1.00 | agreement: $1.10
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     check      term sheet: August 1, 2018 | agreement: None
+    board_seats      match      term sheet: 2 | agreement: 2
+    [3] price_mismatch: The price per share here is $1.10, but the term sheet says $1.00.
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “August 1, 2018” could not be confirmed in the document.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares.
+    drafting issues that were not there before: 3
+    [6.1] undefined_term: “Pro Rata Share” is used here but never defined.
+    [6.3] undefined_term: “Pro Rata Share” is used here but never defined.
+    [8.5] broken_cross_reference: This refers to Section 8.35, but the document has no Section 8.35.
+    CAUGHT: wrong deal term, $1.10
+    CAUGHT: broken reference, 8.35
+    CAUGHT: missing definition, Pro Rata Share
+
+===== Tivic Health Systems, Series Seed, 2019
+
+  --- correct term sheet
+    company          match      term sheet: Tivic Health Systems Inc. | agreement: Tivic Health Systems Inc.
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  match      term sheet: $1.4034 | agreement: $1.1681
+    number_of_shares match      term sheet: 9,676,396 | agreement: None
+    closing_date     match      term sheet: July 16, 2019 | agreement: July 16, 2019
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of board seats.
+    drafting issues: 5
+    [1.2.2] undefined_term: “Purchase Price” is used here but never defined.
+    [4.3] undefined_term: “Preemptive Rights” is used here but never defined.
+    [6.1] undefined_term: “Major” is used here but never defined.
+    [7.11] inconsistent_party_term: “Investor” is not a defined party. This agreement uses “Purchaser”.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          differs    term sheet: Tivic Health Sciences Inc. | agreement: TIVIC HEALTH SYSTEMS INC.
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  differs    term sheet: $1.4304 | agreement: $1.1681
+    number_of_shares check      term sheet: None | agreement: None
+    closing_date     match      term sheet: July 16, 2019 | agreement: July 16, 2019
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] party_name_mismatch: The company name here is TIVIC HEALTH SYSTEMS INC., but the term sheet says Tivic Health Sciences Inc.
+    [Introduction] party_name_mismatch: The company name here is TIVIC HEALTH SYSTEMS INC., but the term sheet says Tivic Health Sciences Inc.
+    [Introduction] party_name_mismatch: The company name here is Tivic Health Systems Inc., but the term sheet says Tivic Health Sciences Inc.
+    [1.1.2] price_mismatch: The price per share here is $1.1681, but the term sheet says $1.4304.
+    [1.1.2] price_mismatch: The price per share here is $0.5841, but the term sheet says $1.4304.
+    [1.1.2] price_mismatch: The price per share here is $1.1227, but the term sheet says $1.4304.
+    [1.1.2] price_mismatch: The price per share here is $1.4034, but the term sheet says $1.4304.
+    [7.11] party_name_mismatch: The company name here is Tivic Health Systems Inc., but the term sheet says Tivic Health Sciences Inc.
+    [7.16] party_name_mismatch: The company name here is TIVIC HEALTH SYSTEMS INC., but the term sheet says Tivic Health Sciences Inc.
+    [-] unconfirmed_term: Please check the number of shares in the term sheet yourself. The model's answer “9,765,396” could not be confirmed in the document.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of board seats.
+    CAUGHT: company Tivic Health Sciences Inc.
+    CAUGHT: price_per_share $1.4304
+    NOT CAUGHT, status check: number_of_shares 9,766,396
+
+  --- errors planted in the agreement
+    company          match      term sheet: Tivic Health Systems Inc. | agreement: Tivic Health Systems Inc.
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  match      term sheet: $1.4034 | agreement: $1.1681
+    number_of_shares differs    term sheet: 9,676,396 | agreement: 9,766,396
+    closing_date     match      term sheet: July 16, 2019 | agreement: July 16, 2019
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.2.2] share_count_mismatch: The number of shares here is 9,766,396, but the term sheet says 9,676,396.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of board seats.
+    drafting issues that were not there before: 1
+    [5.1(b)] broken_cross_reference: This refers to Section 5.31(a), but the document has no Section 5.31(a).
+    CAUGHT: wrong deal term, 9,766,396
+    CAUGHT: broken reference, 5.31
+    NOT CAUGHT: missing definition, Securities Act
+
+===== Adamas One, Series A, 2022
+
+  --- correct term sheet
+    company          match      term sheet: Adamas One Corp. | agreement: Adamas One Corp.
+    investor         match      term sheet: Sumeru Global Digital Technology Fund, LP | agreement: Sumeru Global Digital Technology Fund, LP
+    price_per_share  match      term sheet: $5.00 | agreement: $5.00
+    number_of_shares match      term sheet: 4,000,000 | agreement: 2,300,000
+    closing_date     check      term sheet: May 2, 2022 | agreement: None
+    board_seats      check      term sheet: 1 | agreement: None
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “on or within 60 (sixty) days from the Execution Date” could not be read.
+    [-] unconfirmed_term: The number of board seats was not found in this agreement. It may be in another one, such as a voting agreement.
+    drafting issues: 16
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Articles of Incorporation” is used here but never defined.
+    [2.2(b)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(c)] undefined_term: “Restated Certificate” is used here but never defined.
+    [2.5] undefined_term: “Restated Certificate” is used here but never defined.
+    [2.8(g)] undefined_term: “Company IP” is used here but never defined.
+    [2.9] undefined_term: “Restated Certificate” is used here but never defined.
+    [2.11(a)] undefined_term: “Transaction Documents” is used here but never defined.
+    [2.21] undefined_term: “Articles of Incorporation” is used here but never defined.
+    [2.26] undefined_term: “Privacy Requirements” is used here but never defined.
+    [4.12] undefined_term: “Restated Certificate” is used here but never defined.
+    [6.11] broken_cross_reference: This refers to Section 6.09, but the document has no Section 6.09.
+    [6.14] undefined_term: “Restated Certificate” is used here but never defined.
+    [6.15(a)] undefined_term: “Restated Certificate” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: Adamas One Corp. | agreement: Adamas One Corp.
+    investor         differs    term sheet: Sumeru Global Technology Fund, LP | agreement: SUMERU GLOBAL DIGITAL TECHNOLOGY FUND, LP
+    price_per_share  differs    term sheet: $5.50 | agreement: $5.00
+    number_of_shares match      term sheet: 4,000,000 | agreement: 2,300,000
+    closing_date     check      term sheet: May 2, 2022 | agreement: None
+    board_seats      check      term sheet: 2 | agreement: None
+    [Introduction] party_name_mismatch: The investor name here is SUMERU GLOBAL DIGITAL TECHNOLOGY FUND, LP, but the term sheet says Sumeru Global Technology Fund, LP.
+    [Introduction] party_name_mismatch: The investor name here is Sumeru Global Digital Technology Fund, LP, but the term sheet says Sumeru Global Technology Fund, LP.
+    [1.1(b)] price_mismatch: The price per share here is $5.00, but the term sheet says $5.50.
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “on or within 60 (sixty) days from the Execution Date” could not be read.
+    [-] unconfirmed_term: The number of board seats was not found in this agreement. It may be in another one, such as a voting agreement.
+    CAUGHT: investor Sumeru Global Technology Fund, LP
+    CAUGHT: price_per_share $5.50
+    NOT CAUGHT, status check: board_seats 2
+
+  --- errors planted in the agreement
+    company          match      term sheet: Adamas One Corp. | agreement: Adamas One Corp.
+    investor         match      term sheet: Sumeru Global Digital Technology Fund, LP | agreement: Sumeru Global Digital Technology Fund, LP
+    price_per_share  differs    term sheet: $5.00 | agreement: $5.50
+    number_of_shares match      term sheet: 4,000,000 | agreement: 2,300,000
+    closing_date     check      term sheet: May 2, 2022 | agreement: None
+    board_seats      match      term sheet: 1 | agreement: 1
+    [1.1(b)] price_mismatch: The price per share here is $5.50, but the term sheet says $5.00.
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “on or within 60 (sixty) days from the Execution Date” could not be read.
+    drafting issues that were not there before: 3
+    [2.16(c)] broken_cross_reference: This refers to Section 2.46, but the document has no Section 2.46.
+    [2.28] undefined_term: “DPA” is used here but never defined.
+    [2.28] undefined_term: “DPA” is used here but never defined.
+    CAUGHT: wrong deal term, $5.50
+    CAUGHT: broken reference, 2.46
+    CAUGHT: missing definition, DPA
+
+
+ROUND 2
+
+===== Denim.LA, Series Seed, 2014
+
+  --- correct term sheet
+    company          match      term sheet: Denim.LA | agreement: Denim.LA
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  match      term sheet: $0.271976161108161 | agreement: $0.271976161108161
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of shares, closing date, number of board seats.
+    drafting issues: 3
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          differs    term sheet: Denim.NY | agreement: Denim.LA
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  differs    term sheet: $0.291976161108161 | agreement: $0.271976161108161
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] party_name_mismatch: The company name here is Denim.LA, but the term sheet says Denim.NY.
+    [1.1(b)] price_mismatch: The price per share here is $0.271976161108161, but the term sheet says $0.291976161108161.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of shares, closing date, number of board seats.
+    CAUGHT: company Denim.NY
+    CAUGHT: price_per_share $0.291976161108161
+
+  --- errors planted in the agreement
+    company          match      term sheet: Denim.LA | agreement: Denim.LA
+    investor         not_given  term sheet: None | agreement: None
+    price_per_share  differs    term sheet: $0.271976161108161 | agreement: $0.281976161108161
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.1(b)] price_mismatch: The price per share here is $0.281976161108161, but the term sheet says $0.271976161108161.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: investor name, number of shares, closing date, number of board seats.
+    drafting issues that were not there before: 12
+    [2.2(a)(i)] undefined_term: “Common Stock” is used here but never defined.
+    [2.2(b)] undefined_term: “Common Stock” is used here but never defined.
+    [2.2(b)] undefined_term: “Common Stock” is used here but never defined.
+    [2.2(c)] undefined_term: “Common Stock” is used here but never defined.
+    [2.2(c)] undefined_term: “Common Stock” is used here but never defined.
+    [2.4] undefined_term: “Common Stock” is used here but never defined.
+    [2.5(a)] undefined_term: “Common Stock” is used here but never defined.
+    [2.5(a)] undefined_term: “Common Stock” is used here but never defined.
+    [2.8] broken_cross_reference: This refers to Subsection 2.38, but the document has no Subsection 2.38.
+    [2.11(a)] undefined_term: “Common Stock” is used here but never defined.
+    [2.22] undefined_term: “Common Stock” is used here but never defined.
+    [6.10] undefined_term: “Common Stock” is used here but never defined.
+    CAUGHT: wrong deal term, $0.281976161108161
+    CAUGHT: broken reference, 2.38
+    CAUGHT: missing definition, Common Stock
+
+===== Groundfloor Finance, Series A, 2015
+
+  --- correct term sheet
+    company          match      term sheet: Groundfloor Finance Inc. | agreement: Groundfloor Finance Inc.
+    investor         match      term sheet: FinTech Ventures Fund, LLLP | agreement: FinTech Ventures Fund, LLLP
+    price_per_share  match      term sheet: $6.69 | agreement: $6.69
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     match      term sheet: November 24, 2015 | agreement: November 24, 2015
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares, number of board seats.
+    drafting issues: 1
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: Groundfloor Finance Inc. | agreement: Groundfloor Finance Inc.
+    investor         check      term sheet: FinTech Growth Fund, LLLP | agreement: FinTech Ventures Fund, LLLP
+    price_per_share  differs    term sheet: $6.96 | agreement: $6.69
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     differs    term sheet: December 15, 2015 | agreement: November 24, 2015
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.1(b)] price_mismatch: The price per share here is $6.69, but the term sheet says $6.96.
+    [1.2(a)] closing_date_mismatch: The closing date here is November 24, 2015, but the term sheet says December 15, 2015.
+    [-] unconfirmed_term: This agreement has a list of investors, but FinTech Growth Fund, LLLP was not found in it. Please check the list yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares, number of board seats.
+    NOT CAUGHT, status check: investor FinTech Growth Fund, LLLP
+    CAUGHT: price_per_share $6.96
+    CAUGHT: closing_date December 15, 2015
+
+  --- errors planted in the agreement
+    company          match      term sheet: Groundfloor Finance Inc. | agreement: Groundfloor Finance Inc.
+    investor         match      term sheet: FinTech Ventures Fund, LLLP | agreement: FinTech Ventures Fund, LLLP
+    price_per_share  match      term sheet: $6.69 | agreement: $6.69
+    number_of_shares not_given  term sheet: None | agreement: None
+    closing_date     differs    term sheet: November 24, 2015 | agreement: December 24, 2015
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.2(a)] closing_date_mismatch: The closing date here is December 24, 2015, but the term sheet says November 24, 2015.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of shares, number of board seats.
+    drafting issues that were not there before: 3
+    [1.2(d)] undefined_term: “Offering End Date” is used here but never defined.
+    [1.2(d)] undefined_term: “Offering End Date” is used here but never defined.
+    [2.16(g)] broken_cross_reference: This refers to Subsection 2.46, but the document has no Subsection 2.46.
+    CAUGHT: wrong deal term, December 24, 2015
+    CAUGHT: broken reference, 2.46
+    CAUGHT: missing definition, Offering End Date
+
+===== iSpecimen, Series B, 2014
+
+  --- correct term sheet
+    company          match      term sheet: iSpecimen Inc. | agreement: iSpecimen Inc.
+    investor         match      term sheet: OBF Investments, LLC | agreement: OBF Investments, LLC
+    price_per_share  match      term sheet: $2.52019 | agreement: $2.52019
+    number_of_shares differs    term sheet: 3,174,362 | agreement: 3,174,365
+    closing_date     match      term sheet: August 22, 2014 | agreement: August 22, 2014
+    board_seats      check      term sheet: 1 | agreement: None
+    [1.1.2] share_count_mismatch: The number of shares here is 3,174,365, but the term sheet says 3,174,362.
+    [-] unconfirmed_term: The number of board seats was not found in this agreement. It may be in another one, such as a voting agreement.
+    drafting issues: 4
+    [1.3.3] undefined_term: “Tranche” is used here but never defined.
+    [1.3.7] undefined_term: “Tranche” is used here but never defined.
+    [4.9] undefined_term: “Indemnification Agreement” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: iSpecimen Inc. | agreement: iSpecimen Inc.
+    investor         match      term sheet: OBF Investments, LLC | agreement: OBF Investments, LLC
+    price_per_share  differs    term sheet: $2.25019 | agreement: $2.52019
+    number_of_shares differs    term sheet: 3,714,362 | agreement: 3,174,365
+    closing_date     match      term sheet: August 22, 2014 | agreement: August 22, 2014
+    board_seats      check      term sheet: 2 | agreement: None
+    [1.1.2] price_mismatch: The price per share here is $2.52019, but the term sheet says $2.25019.
+    [1.1.2] share_count_mismatch: The number of shares here is 3,174,365, but the term sheet says 3,714,362.
+    [-] unconfirmed_term: The number of board seats was not found in this agreement. It may be in another one, such as a voting agreement.
+    CAUGHT: price_per_share $2.25019
+    CAUGHT: number_of_shares 3,714,362
+    NOT CAUGHT, status check: board_seats 2
+
+  --- errors planted in the agreement
+    company          match      term sheet: iSpecimen Inc. | agreement: iSpecimen Inc.
+    investor         match      term sheet: OBF Investments, LLC | agreement: OBF Investments, LLC
+    price_per_share  differs    term sheet: $2.52019 | agreement: $2.62019
+    number_of_shares differs    term sheet: 3,174,362 | agreement: 3,174,365
+    closing_date     match      term sheet: August 22, 2014 | agreement: August 22, 2014
+    board_seats      check      term sheet: 1 | agreement: None
+    [1.1.2] price_mismatch: The price per share here is $2.62019, but the term sheet says $2.52019.
+    [1.1.2] share_count_mismatch: The number of shares here is 3,174,365, but the term sheet says 3,174,362.
+    [-] unconfirmed_term: The number of board seats was not found in this agreement. It may be in another one, such as a voting agreement.
+    drafting issues that were not there before: 6
+    [1.2.1] undefined_term: “Convertible Notes” is used here but never defined.
+    [1.3.1] undefined_term: “Convertible Notes” is used here but never defined.
+    [1.3.1] undefined_term: “Convertible Notes” is used here but never defined.
+    [1.3.6] undefined_term: “Convertible Notes” is used here but never defined.
+    [2.14] broken_cross_reference: This refers to Section 2.44, but the document has no Section 2.44.
+    [4.10] undefined_term: “Convertible Notes” is used here but never defined.
+    CAUGHT: wrong deal term, $2.62019
+    CAUGHT: broken reference, 2.44
+    CAUGHT: missing definition, Convertible Notes
+
+===== PogoTec, Series B, 2016
+
+  --- correct term sheet
+    company          match      term sheet: PogoTec, Inc. | agreement: POGOTEC, INC.
+    investor         check      term sheet: Steve Schmidt | agreement: None
+    price_per_share  match      term sheet: $5.24 | agreement: $5.24
+    number_of_shares match      term sheet: 954,198 | agreement: 954,198
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] unconfirmed_term: The investor name was not found in this agreement. Please check it yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: closing date, number of board seats.
+    drafting issues: 21
+    [1.3(c)] undefined_term: “Common Stock” is used here but never defined.
+    [1.3(f)] undefined_term: “Common Stock” is used here but never defined.
+    [1.3(i)] undefined_term: “Common Stock” is used here but never defined.
+    [1.3(i)] undefined_term: “Preferred Stock” is used here but never defined.
+    [1.3(l)] undefined_term: “Preferred Stock” is used here but never defined.
+    [1.3(l)] undefined_term: “Series B Preferred Stock” is used here but never defined.
+    [2.1(b)] undefined_term: “Transaction Document” is used here but never defined.
+    [3.3(a)] undefined_term: “Common Stock” is used here but never defined.
+    [3.3(a)] undefined_term: “Common Stock” is used here but never defined.
+    [3.3(a)] undefined_term: “Preferred Stock” is used here but never defined.
+    [3.3(a)] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [3.3(b)] undefined_term: “Common Stock” is used here but never defined.
+    [3.9] undefined_term: “Person” is used here but never defined.
+    [4.8] undefined_term: “Common Stock” is used here but never defined.
+    [4.13] undefined_term: “Common Stock” is used here but never defined.
+    [4.13] undefined_term: “Common Stock” is used here but never defined.
+    [4.14(i)] undefined_term: “Person” is used here but never defined.
+    [5.1] undefined_term: “Common Stock” is used here but never defined.
+    [8.1] undefined_term: “Common Stock” is used here but never defined.
+    [8.1] undefined_term: “Common Stock” is used here but never defined.
+    [1] undefined_term: “Stockholders” is used here but never defined.
+
+  --- wrong term sheet
+    company          differs    term sheet: PogoTech, Inc. | agreement: POGOTEC, INC.
+    investor         check      term sheet: Steve Schmidt | agreement: None
+    price_per_share  differs    term sheet: $5.42 | agreement: $5.24
+    number_of_shares differs    term sheet: 945,198 | agreement: 954,198
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] party_name_mismatch: The company name here is POGOTEC, INC., but the term sheet says PogoTech, Inc.
+    [1.3(j)] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [1.3(n)] share_count_mismatch: The number of shares here is 954,198, but the term sheet says 945,198.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [8.16] price_mismatch: The price per share here is $5.24, but the term sheet says $5.42.
+    [-] unconfirmed_term: The investor name was not found in this agreement. Please check it yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: closing date, number of board seats.
+    CAUGHT: company PogoTech, Inc.
+    CAUGHT: price_per_share $5.42
+    CAUGHT: number_of_shares 945,198
+
+  --- errors planted in the agreement
+    company          match      term sheet: PogoTec, Inc. | agreement: POGOTEC, INC.
+    investor         check      term sheet: Steve Schmidt | agreement: None
+    price_per_share  match      term sheet: $5.24 | agreement: $5.24
+    number_of_shares differs    term sheet: 954,198 | agreement: 945,198
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.3(n)] share_count_mismatch: The number of shares here is 945,198, but the term sheet says 954,198.
+    [-] unconfirmed_term: The investor name was not found in this agreement. Please check it yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: closing date, number of board seats.
+    drafting issues that were not there before: 4
+    [5.1(d)] undefined_term: “Initial Public Offering” is used here but never defined.
+    [5.2] undefined_term: “Initial Public Offering” is used here but never defined.
+    [5.4] undefined_term: “Initial Public Offering” is used here but never defined.
+    [8.1] broken_cross_reference: This refers to Section 2.7, but the document has no Section 2.7.
+    CAUGHT: wrong deal term, 945,198
+    CAUGHT: broken reference, 2.7
+    CAUGHT: missing definition, Initial Public Offering
+
+===== Anebulo Pharmaceuticals, Series A, 2020
+
+  --- correct term sheet
+    company          match      term sheet: Anebulo Pharmaceuticals, Inc. | agreement: Anebulo Pharmaceuticals, Inc.
+    investor         match      term sheet: 22NW, LP | agreement: 22NW, LP
+    price_per_share  match      term sheet: $8.79120 | agreement: $8.79120
+    number_of_shares check      term sheet: 341,250 | agreement: None
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The schedule of purchasers lists several numbers of shares, and their total could not be confirmed.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: closing date, number of board seats.
+    drafting issues: 10
+    [1.1(b)] undefined_term: “Milestone Shares” is used here but never defined.
+    [1.3(b)] undefined_term: “Milestone Defaulting Purchaser” is used here but never defined.
+    [1.5(k)] undefined_term: “Additional Purchaser” is used here but never defined.
+    [1.5(n)] undefined_term: “Milestone Shares” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(a)(ii)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.2(c)] undefined_term: “Preferred Stock” is used here but never defined.
+    [2.15(a)] undefined_term: “Financial Statements” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: Anebulo Pharmaceuticals, Inc. | agreement: Anebulo Pharmaceuticals, Inc.
+    investor         check      term sheet: 24NW, LP | agreement: 22NW, LP
+    price_per_share  differs    term sheet: $8.97120 | agreement: $8.79120
+    number_of_shares check      term sheet: 431,250 | agreement: None
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.1(b)] price_mismatch: The price per share here is $8.79120, but the term sheet says $8.97120.
+    [-] unconfirmed_term: This agreement has a list of investors, but 24NW, LP was not found in it. Please check the list yourself.
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The schedule of purchasers lists several numbers of shares, and their total could not be confirmed.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: closing date, number of board seats.
+    NOT CAUGHT, status check: investor 24NW, LP
+    CAUGHT: price_per_share $8.97120
+    NOT CAUGHT, status check: number_of_shares 431,250
+
+  --- errors planted in the agreement
+    company          match      term sheet: Anebulo Pharmaceuticals, Inc. | agreement: Anebulo Pharmaceuticals, Inc.
+    investor         match      term sheet: 22NW, LP | agreement: 22NW, LP
+    price_per_share  match      term sheet: $8.79120 | agreement: $8.79120
+    number_of_shares check      term sheet: 341,250 | agreement: None
+    closing_date     not_given  term sheet: None | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The schedule of purchasers lists several numbers of shares, and their total could not be confirmed.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: closing date, number of board seats.
+    drafting issues that were not there before: 15
+    [1.3(a)] undefined_term: “Person” is used here but never defined.
+    [1.3(b)] broken_cross_reference: This refers to Subsection 1.8(c), but the document has no Subsection 1.8(c).
+    [1.3(b)] undefined_term: “Person” is used here but never defined.
+    [1.5(a)] undefined_term: “Person” is used here but never defined.
+    [2.8] undefined_term: “Person” is used here but never defined.
+    [2.8] undefined_term: “Person” is used here but never defined.
+    [2.8] undefined_term: “Person” is used here but never defined.
+    [2.8] undefined_term: “Person” is used here but never defined.
+    [2.10(a)] undefined_term: “Person” is used here but never defined.
+    [2.10(b)] undefined_term: “Person” is used here but never defined.
+    [2.10(b)] undefined_term: “Person” is used here but never defined.
+    [2.10(c)] undefined_term: “Person” is used here but never defined.
+    [3.2] undefined_term: “Person” is used here but never defined.
+    [3.10] undefined_term: “Person” is used here but never defined.
+    [3.10] undefined_term: “Person” is used here but never defined.
+    NOT CAUGHT: wrong deal term, 314,250
+    CAUGHT: broken reference, 1.8(c)
+    CAUGHT: missing definition, Person
+
+===== RPX Corporation, Series B, 2009
+
+  --- correct term sheet
+    company          match      term sheet: RPX Corporation | agreement: RPX CORPORATION
+    investor         check      term sheet: Index Ventures Growth I (Jersey), L.P. | agreement: None
+    price_per_share  match      term sheet: $3.0019 | agreement: $3.0019
+    number_of_shares check      term sheet: 11,745,893 | agreement: None
+    closing_date     check      term sheet: July 16, 2009 | agreement: None
+    board_seats      not_given  term sheet: None | agreement: 7
+    [-] unconfirmed_term: Please check the investor name in the agreement yourself. The model's answer “INDEX VENTURES GROWTH I (JERSEY), L.P” could not be confirmed in the document.
+    [-] unconfirmed_term: The number of shares was not found in this agreement. Please check it yourself.
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “not to exceed fifteen (15) days from the date hereof” could not be read.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues: 10
+    [2.2(a)] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [2.2(d)] undefined_term: “Series A Preferred Stock” is used here but never defined.
+    [2.9] undefined_term: “Consulting Agreement” is used here but never defined.
+    [3.7(a)] undefined_term: “Registration Statement” is used here but never defined.
+    [4.8] undefined_term: “Consulting Agreement” is used here but never defined.
+    [4.10] undefined_term: “Special Director” is used here but never defined.
+    [4.15] undefined_term: “Management Rights Letter” is used here but never defined.
+    [4.16] undefined_term: “Indemnification Agreement” is used here but never defined.
+    [4.18] undefined_term: “Index Ventures” is used here but never defined.
+    [6.9] undefined_term: “Index Ventures” is used here but never defined.
+
+  --- wrong term sheet
+    company          differs    term sheet: RPX Holdings Corporation | agreement: RPX CORPORATION
+    investor         check      term sheet: Index Ventures Growth I (Jersey), L.P. | agreement: None
+    price_per_share  differs    term sheet: $3.1900 | agreement: $3.0019
+    number_of_shares check      term sheet: 11,475,893 | agreement: None
+    closing_date     check      term sheet: July 16, 2009 | agreement: None
+    board_seats      not_given  term sheet: None | agreement: 7
+    [Introduction] party_name_mismatch: The company name here is RPX CORPORATION, but the term sheet says RPX Holdings Corporation.
+    [1.1(c)] price_mismatch: The price per share here is $3.0019, but the term sheet says $3.1900.
+    [-] unconfirmed_term: Please check the investor name in the agreement yourself. The model's answer “INDEX VENTURES GROWTH I (JERSEY), L.P” could not be confirmed in the document.
+    [-] unconfirmed_term: The number of shares was not found in this agreement. Please check it yourself.
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “not to exceed fifteen (15) days from the date hereof” could not be read.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    CAUGHT: company RPX Holdings Corporation
+    CAUGHT: price_per_share $3.1900
+    NOT CAUGHT, status check: number_of_shares 11,475,893
+
+  --- errors planted in the agreement
+    company          match      term sheet: RPX Corporation | agreement: RPX CORPORATION
+    investor         check      term sheet: Index Ventures Growth I (Jersey), L.P. | agreement: None
+    price_per_share  differs    term sheet: $3.0019 | agreement: $3.1019
+    number_of_shares check      term sheet: 11,745,893 | agreement: None
+    closing_date     check      term sheet: July 16, 2009 | agreement: None
+    board_seats      not_given  term sheet: None | agreement: 7
+    [1.1(c)] price_mismatch: The price per share here is $3.1019, but the term sheet says $3.0019.
+    [-] unconfirmed_term: Please check the investor name in the agreement yourself. The model's answer “INDEX VENTURES GROWTH I (JERSEY), L.P” could not be confirmed in the document.
+    [-] unconfirmed_term: The number of shares was not found in this agreement. Please check it yourself.
+    [-] unconfirmed_term: Please check the closing date in the agreement yourself. The model's answer “not to exceed fifteen (15) days from the date hereof” could not be read.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues that were not there before: 4
+    [2.14] undefined_term: “Related Party” is used here but never defined.
+    [2.14] undefined_term: “Related Party” is used here but never defined.
+    [2.14] undefined_term: “Related Party” is used here but never defined.
+    [4.10] broken_cross_reference: This refers to Section 4.40, but the document has no Section 4.40.
+    CAUGHT: wrong deal term, $3.1019
+    CAUGHT: broken reference, 4.40
+    CAUGHT: missing definition, Related Party
+
+
+ROUND 1
+
+===== OMX Holdings, 2015
+
+  --- correct term sheet
+    company          match      term sheet: OMX Holdings, Inc. | agreement: OMX Holdings, Inc.
+    investor         match      term sheet: Edgar Woolard | agreement: Edgar Woolard
+    price_per_share  match      term sheet: $500.00 | agreement: $500.00
+    number_of_shares check      term sheet: 2,000 | agreement: None
+    closing_date     match      term sheet: November 23, 2015 | agreement: November 23, 2015
+    board_seats      match      term sheet: 1 | agreement: 1
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The model's answer “2000” could not be confirmed in the document.
+    drafting issues: 2
+    [3.9] undefined_term: “Board of Managers of Omnimetrix” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: OMX Holdings, Inc. | agreement: OMX Holdings, Inc.
+    investor         match      term sheet: Edgar Woolard | agreement: Edgar Woolard
+    price_per_share  differs    term sheet: $550.00 | agreement: $500.00
+    number_of_shares check      term sheet: 2,000 | agreement: None
+    closing_date     differs    term sheet: December 23, 2015 | agreement: November 23, 2015
+    board_seats      differs    term sheet: 2 | agreement: 1
+    [1] price_mismatch: The price per share here is $500.00, but the term sheet says $550.00.
+    [2.1] closing_date_mismatch: The closing is on the date of this agreement, November 23, 2015, but the term sheet says December 23, 2015.
+    [3.9] board_seat_mismatch: The number of board seats here is 1, but the term sheet says 2.
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The model's answer “2000” could not be confirmed in the document.
+    CAUGHT: price_per_share $550.00
+    CAUGHT: closing_date December 23, 2015
+    CAUGHT: board_seats 2
+
+  --- errors planted in the agreement
+    company          match      term sheet: OMX Holdings, Inc. | agreement: OMX Holdings, Inc.
+    investor         match      term sheet: Edgar Woolard | agreement: Edgar Woolard
+    price_per_share  differs    term sheet: $500.00 | agreement: $450.00
+    number_of_shares check      term sheet: 2,000 | agreement: None
+    closing_date     match      term sheet: November 23, 2015 | agreement: November 23, 2015
+    board_seats      match      term sheet: 1 | agreement: 1
+    [1] price_mismatch: The price per share here is $450.00, but the term sheet says $500.00.
+    [-] unconfirmed_term: Please check the number of shares in the agreement yourself. The model's answer “200000” could not be confirmed in the document.
+    drafting issues that were not there before: 1
+    [8] undefined_term: “Significant Transaction” is used here but never defined.
+    CAUGHT: wrong deal term, $450.00
+    NOT CAUGHT: broken reference, 4.9
+    CAUGHT: missing definition, Significant Transaction
+
+===== SANUWAVE Health, 2020
+
+  --- correct term sheet
+    company          match      term sheet: SANUWAVE Health, Inc. | agreement: SANUWAVE Health, Inc.
+    investor         match      term sheet: 5 Trivedi LLC | agreement: 5 Trivedi LLC
+    price_per_share  check      term sheet: $25,000.00 | agreement: None
+    number_of_shares match      term sheet: 8 | agreement: 8
+    closing_date     differs    term sheet: May 19, 2020 | agreement: May 8, 2020
+    board_seats      not_given  term sheet: None | agreement: None
+    [5.1] closing_date_mismatch: The closing date here is May 8, 2020, but the term sheet says May 19, 2020.
+    [-] unconfirmed_term: The price per share was not found in this agreement. Please check it yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues: 7
+    [3.1(dd)] undefined_term: “Purchase of Preferred Shares” is used here but never defined.
+    [3.1(ee)] undefined_term: “Trading Activity” is used here but never defined.
+    [6.7] broken_cross_reference: This refers to Section 4.11, but the document has no Section 4.11.
+    [6.7] undefined_term: “Indemnitee” is used here but never defined.
+    [6.8] broken_cross_reference: This refers to Section 4.11, but the document has no Section 4.11.
+    [6.9] broken_cross_reference: This refers to Section 5, but the document has no Section 5.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          differs    term sheet: SANUWAVE Medical, Inc. | agreement: SANUWAVE Health, Inc.
+    investor         check      term sheet: Alder Partners LLC | agreement: 5 Trivedi LLC
+    price_per_share  check      term sheet: $25,000.00 | agreement: None
+    number_of_shares differs    term sheet: 10 | agreement: 8
+    closing_date     differs    term sheet: May 19, 2020 | agreement: May 8, 2020
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] party_name_mismatch: The company name here is SANUWAVE Health, Inc., but the term sheet says SANUWAVE Medical, Inc.
+    [5.1] closing_date_mismatch: The closing date here is May 8, 2020, but the term sheet says May 19, 2020.
+    [6.19] share_count_mismatch: The number of shares here is 8, but the term sheet says 10.
+    [-] unconfirmed_term: This agreement has a list of investors, but Alder Partners LLC was not found in it. Please check the list yourself.
+    [-] unconfirmed_term: The price per share was not found in this agreement. Please check it yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    CAUGHT: company SANUWAVE Medical, Inc.
+    NOT CAUGHT, status check: investor Alder Partners LLC
+    CAUGHT: number_of_shares 10
+
+  --- errors planted in the agreement
+    company          differs    term sheet: SANUWAVE Health, Inc. | agreement: SANUWAVE Holdings, Inc.
+    investor         match      term sheet: 5 Trivedi LLC | agreement: 5 Trivedi LLC
+    price_per_share  check      term sheet: $25,000.00 | agreement: None
+    number_of_shares match      term sheet: 8 | agreement: 8
+    closing_date     differs    term sheet: May 19, 2020 | agreement: May 8, 2020
+    board_seats      not_given  term sheet: None | agreement: None
+    [Introduction] party_name_mismatch: The company name here is SANUWAVE Holdings, Inc., but the term sheet says SANUWAVE Health, Inc.
+    [5.1] closing_date_mismatch: The closing date here is May 8, 2020, but the term sheet says May 19, 2020.
+    [-] unconfirmed_term: The price per share was not found in this agreement. Please check it yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues that were not there before: 1
+    [2.3(a)(iii)] broken_cross_reference: This refers to Section 2.5(b), but the document has no Section 2.5(b).
+    CAUGHT: wrong deal term, SANUWAVE Holdings, Inc.
+    CAUGHT: broken reference, 2.5
+    NOT CAUGHT: missing definition, Commission
+
+===== TPI Composites, 2021
+
+  --- correct term sheet
+    company          match      term sheet: TPI Composites, Inc. | agreement: TPI COMPOSITES, INC.
+    investor         match      term sheet: Opps TPIC Holdings, LLC | agreement: None
+    price_per_share  match      term sheet: $1,000.00 | agreement: $1,000.00
+    number_of_shares match      term sheet: 350,000 | agreement: 350,000
+    closing_date     match      term sheet: November 22, 2021 | agreement: November 22, 2021
+    board_seats      not_given  term sheet: None | agreement: None
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues: 10
+    [2.20] undefined_term: “Consulting Agreement” is used here but never defined.
+    [2.21] undefined_term: “Knowledge” is used here but never defined.
+    [4.9(b)] undefined_term: “Party” is used here but never defined.
+    [4.9(c)] undefined_term: “Party” is used here but never defined.
+    [4.10(e)] undefined_term: “Legal Impediment” is used here but never defined.
+    [5.1(b)] undefined_term: “Governmental Entity” is used here but never defined.
+    [6.4] undefined_term: “Knowledge” is used here but never defined.
+    [7.1(c)] undefined_term: “Governmental Entity” is used here but never defined.
+    [7.2] undefined_term: “Party” is used here but never defined.
+    [-] unfinished_check: The exhibits after the signature page were not checked. Please check them yourself.
+
+  --- wrong term sheet
+    company          match      term sheet: TPI Composites, Inc. | agreement: TPI COMPOSITES, INC.
+    investor         check      term sheet: Harbor Peak Fund, LLC | agreement: None
+    price_per_share  differs    term sheet: $1,050.00 | agreement: $1,000.00
+    number_of_shares differs    term sheet: 375,000 | agreement: 350,000
+    closing_date     match      term sheet: November 22, 2021 | agreement: November 22, 2021
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.1(b)] price_mismatch: The price per share here is $1,000.00, but the term sheet says $1,050.00.
+    [Schedule of Purchasers] share_count_mismatch: The number of shares here is 350,000, but the term sheet says 375,000.
+    [-] unconfirmed_term: This agreement has a list of investors, but Harbor Peak Fund, LLC was not found in it. Please check the list yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    NOT CAUGHT, status check: investor Harbor Peak Fund, LLC
+    CAUGHT: price_per_share $1,050.00
+    CAUGHT: number_of_shares 375,000
+
+  --- errors planted in the agreement
+    company          match      term sheet: TPI Composites, Inc. | agreement: TPI COMPOSITES, INC.
+    investor         match      term sheet: Opps TPIC Holdings, LLC | agreement: None
+    price_per_share  differs    term sheet: $1,000.00 | agreement: $1,100.00
+    number_of_shares check      term sheet: 350,000 | agreement: None
+    closing_date     check      term sheet: November 22, 2021 | agreement: None
+    board_seats      not_given  term sheet: None | agreement: None
+    [1.1(b)] price_mismatch: The price per share here is $1,100.00, but the term sheet says $1,000.00.
+    [4.10(d)] unconfirmed_term: The closing depends on conditions and has no fixed date here. The term sheet says November 22, 2021.
+    [-] unconfirmed_term: The term sheet says 350,000 shares, but this investor buys 212,625, and the total for all investors could not be confirmed. Please check the number of shares yourself.
+    [-] not_compared: Not compared, because the term sheet doesn’t seem to give a value: number of board seats.
+    drafting issues that were not there before: 12
+    [1.2(b)] broken_cross_reference: This refers to Section 5.4(d), but the document has no Section 5.4(d).
+    [2.7] undefined_term: “Key Employees” is used here but never defined.
+    [2.7] undefined_term: “Key Employees” is used here but never defined.
+    [2.11(a)] undefined_term: “Key Employees” is used here but never defined.
+    [2.18(d)] undefined_term: “Key Employees” is used here but never defined.
+    [2.18(g)] undefined_term: “Key Employees” is used here but never defined.
+    [2.18(i)] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    [2.20] undefined_term: “Key Employees” is used here but never defined.
+    CAUGHT: wrong deal term, $1,100.00
+    CAUGHT: broken reference, 5.4
+    CAUGHT: missing definition, Key Employee

@@ -23,6 +23,10 @@ OTHER_AMOUNT = re.compile(
 EXAMPLE = re.compile(r"\b(?:for\s+(?:example|illustration)|by\s+way\s+of\s+(?:example|illustration)|hypothetical(?:ly)?)\b", re.IGNORECASE)
 
 
+# Shares that may exist, but not "has authorized the sale and issuance of 20,000,000 shares", which is the deal itself.
+AUTHORIZED = r"authorized(?!\s+the\s+(?:sale|issuance)\b)"
+
+
 def check_share_math(document):
     """Return a Finding for each sentence whose shares x price is not its total."""
     findings = []

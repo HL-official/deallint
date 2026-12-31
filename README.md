@@ -30,8 +30,8 @@ The sidebar is written in React and TypeScript, and the checks in Python with Fa
 
 ## Results
 
-On six signed startup agreements it had never seen, DealLint caught 24 of 35 deliberate errors, asked the reader to check 6 and missed 5.
-The term sheets were written from the signed terms. [All results, with every miss and false alarm](docs/scores/startup_rounds.txt).
+After three rounds of testing and fixing on 14 real signed agreements, DealLint catches [69 of 83 deliberate errors](docs/scores/all_contracts.txt), asks the reader to check 11 and misses 3.
+It also found what look like real mistakes in the signed agreements, such as a term used six times and never defined.
 
 ## Run it
 
@@ -77,7 +77,8 @@ In Word, open `samples/spa_1.docx`, choose DealLint under **Home > Add-ins**, an
 
 - It reads Word files only, not PDFs.
 - It doesn't check exhibits, except the schedule of purchasers.
-- Some of the drafting issues it reports are false alarms, such as a law firm's name reported as an undefined term.
+- Some of the drafting issues it reports are harmless, such as "Preferred Stock" without a definition.
+- It doesn't report a missing definition for the name of a law, such as "Securities Act".
 - It misses a reference to the wrong section if that section exists, and parties that are swapped.
 - It isn't legal advice. A lawyer should still read the agreement.
 

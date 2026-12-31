@@ -5,8 +5,9 @@ from decimal import Decimal
 
 from deallint.findings import Finding, Source, find_exact
 from deallint.dates import DATE, read_dates
+from deallint.numbering import SIGNING
 from deallint.schedule import find_row, has_several_investors, plain_name
-from deallint.share_math import EXAMPLE, MONEY, OTHER_AMOUNT, PAR_VALUE, PER_SHARE, SHARES, amount
+from deallint.share_math import AUTHORIZED, EXAMPLE, MONEY, OTHER_AMOUNT, PAR_VALUE, PER_SHARE, SHARES, amount
 from deallint.text import SCHEDULE, document_lines, sentence_at, sentences
 from deallint.terms import BLANK_TERM, CONDITIONAL, NOT_FOUND
 
@@ -31,10 +32,13 @@ AT_PRICE = re.compile(r"\s+at\s+(?:a\s+(?:purchase\s+)?price\s+of\s+)?\$")
 # "agrees to purchase 1,000 shares". Lowercase only, so that "Purchase Price" doesn't count.
 BUYING = re.compile(r"\b(?:purchase|buy|sell|issue)s?\b|\b(?:sale|issuance)\b")
 OTHER_SHARES = re.compile(  # shares that are not the ones being bought now
-    r"\b(?:authorized|outstanding|reserved?|options?|up\s+to|additional|convert(?:s|ed)?|convertible\s+into|conversion"
+    rf"\b(?:{AUTHORIZED}|outstanding|reserved?|options?|up\s+to|additional|convert(?:s|ed)?|convertible\s+into|conversion"
     r"|exercis\w+|granted|dividends?|plan)\b|(?<!and\s)\bwarrants?\b",  # but not "represents and warrants"
     re.IGNORECASE,
 )
+# "the aggregate number of Shares sold at all Closings" shall not "exceed 9,676,396 shares"
+MOST_SOLD = re.compile(r"\baggregate\s+number\s+of\s+shares\s+(?:sold|issued|purchased)\b[^.;]{0,60}\bexceed\s+$", re.IGNORECASE)
+SERIES = re.compile(r"\bSeries\s+[A-Z][A-Za-z]*(?:-\d+)?")
 COMMON_STOCK = re.compile(r"\s*(?:of\s+)?(?:the\s+)?(?:Company\S*\s+)?common\b", re.IGNORECASE)
 # The Closing "shall take place on or before", or "has not occurred by", the date that follows.
 CLOSING_BY = re.compile(
@@ -66,6 +70,9 @@ def score_terms(sheet_terms, agreement_terms, findings):
         else:
             status = "check" if about else "match"
         shown = wrong[0].found if wrong else _display(name, stated.value) if stated.value is not None else None
+        if status == "match" and not (shown and _same(stated.value, expected.value)):
+            # Code confirmed the match itself, such as 2,300,000 + 1,700,000 shares for 4,000,000.
+            shown = _display(name, expected.value)
         results.append(TermResult(name, status, _display(name, expected.value) if expected.value is not None else None, shown))
     return results
 
@@ -118,6 +125,7 @@ def compare_terms(sheet_terms, agreement_terms, agreement):
         elif not mentions:
             findings.append(_not_found(name) if stated.gap == NOT_FOUND else _unconfirmed(name, "agreement", stated))
 
+        mentions = _this_deal(name, mentions, expected.value)
         for value, shown, sentence, section, paragraph in mentions:
             if not _same(value, expected.value):
                 findings.append(_mismatch(
@@ -129,6 +137,21 @@ def compare_terms(sheet_terms, agreement_terms, agreement):
         names = ", ".join(LABELS[name][1] for name in not_compared)
         findings.append(_note("not_compared", f"Not compared, because the term sheet doesn\u2019t seem to give a value: {names}."))
     return findings
+
+
+def _this_deal(name, mentions, expected):
+    """Leave out values that differ for a good reason: another series has its own price, and shares can be sold in parts."""
+    if name == "price_per_share":
+        right = {mention[2] for mention in mentions if mention[0] == expected}
+        return [
+            mention for mention in mentions
+            if mention[0] == expected or mention[2] not in right or len(set(SERIES.findall(mention[2]))) < 2
+        ]
+    if name == "number_of_shares":
+        parts = {mention[0] for mention in mentions} - {expected}
+        if len(parts) > 1 and sum(parts) == expected:  # "2,300,000 Shares" now and "another 1,700,000 Shares" later
+            return [mention for mention in mentions if mention[0] == expected]
+    return mentions
 
 
 def _mismatch(name, value, sentence, section, paragraph, expected, shown=None, on_signing=False, whole=None, can_fix=True):
@@ -164,6 +187,9 @@ def _compare_listed_investor(expected, stated, lines):
         plain_name(expected.value) in plain_name(text)
         for _, section, text in lines if section in ("Introduction", SCHEDULE)
     ):
+        return []
+    signing = next((position for position, line in enumerate(lines) if SIGNING.search(line[2])), len(lines))
+    if any(plain_name(expected.value) == plain_name(text) for _, _, text in lines[signing:]):  # a line of its own
         return []
     findings = [
         _mismatch("investor", value, sentence, section, paragraph, expected)
@@ -225,7 +251,7 @@ def _every_share_count(lines):
                     and not OTHER_SHARES.search(after[:60])
                     and not (has_preferred and COMMON_STOCK.match(after))
                 )
-                if defined or priced or bought:
+                if defined or priced or bought or MOST_SOLD.search(before):
                     count, _ = amount(match)
                     mentions.append((count, _display("number_of_shares", count), sentence, section, paragraph))
     return mentions

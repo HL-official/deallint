@@ -54,6 +54,12 @@ class NumberingTest(unittest.TestCase):
             ["1", "1.1", "1.1(a)", "1.2"],
         )
 
+    def test_page_numbers_are_not_sections(self):
+        self.assertEqual(
+            self.references("1. Sale", "1.1 Price.", "2.", "1.2 Closing.", "(a) It closes.", "3.", "(b) It pays.", "2. Promises"),
+            ["1", "1.1", "1.2", "1.2(a)", "1.2(b)", "2"],
+        )
+
     def test_a_title_can_start_with_a_section_of_a_law(self):
         self.assertEqual(self.references("1. Sale", "1.1 Price", "1.2 83(b) Elections. None.", "1.3 409A Plans"), ["1", "1.1", "1.2", "1.3"])
 

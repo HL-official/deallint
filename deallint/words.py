@@ -24,3 +24,10 @@ ALWAYS_CAPITALIZED = set(
     "Ontario Quebec Alberta "
     "State Section Article Exhibit Schedule Annex Appendix Form Rule Regulation Internet".split()
 )
+
+# Short names that readers know without a definition.
+KNOWN_SHORT_NAMES = set(
+    "SEC FINRA NASD NYSE AMEX IRS FDA EMA DEA EPA FTC DOJ PTO USPTO WIPO OFAC CFIUS OSHA DOL HHS NIH CMS FCC "
+    "US USA UK EU UN GAAP IFRS PCAOB AICPA FASB ERISA COBRA HIPAA FCPA GDPR CCPA RICO UCC DGCL CFR USC "
+    "NVCA AAA JAMS ICC CEO CFO COO CTO IPO IP NDA PDF CUSIP DTC EDGAR LLC LLP LP IT".split()
+)

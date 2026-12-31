@@ -359,3 +359,30 @@ One entry per design choice: what we picked, what we rejected and why.
 - **Picked:** `start.command`, which works as a double-click in Finder and as a terminal command. It starts what isn't running yet, opens Word, and at the end stops only what it started.
 - **Rejected:** a separate Mac app, Docker, and running the setup automatically.
 - **Why:** a `.command` file needs nothing extra on a Mac. An Ollama that was already running may be in use by something else, so it's left alone. Installing certificates and packages is something the user should choose to do.
+
+## 55. Show the current result, and keep the first runs
+
+- **Picked:** the README says what the current version catches on all 14 real agreements (69 of 83), and that DealLint was improved on them. The first run of each round stays in `docs/scores/`: 13 of 18, 24 of 35 and 20 of 30.
+- **Rejected:** calling these agreements unseen, and leading with the first runs of older versions.
+- **Why:** readers want to know what DealLint does now. Saying how the number came about keeps it true.
+- **Limit:** on new agreements, the result will probably be lower.
+
+## 56. Find undefined terms in more places
+
+- **Picked:** also look after "Purchaser's", at plurals used twice ("Hazardous Materials"), and at short names ("the DPA"). Defined terms are read to their end, and the signature page is skipped.
+- **Rejected:** reporting every capitalized phrase, and asking the model.
+- **Why:** the third test missed all five removed definitions. The check only looked after words such as "a", "the" and "any".
+- **Result:** four of those five are found, and false alarms on the same agreements went from 41 to 1.
+
+## 57. Page numbers are not sections
+
+- **Picked:** if an agreement writes titles next to its section numbers ("2. Closing"), a number alone on a line is skipped.
+- **Rejected:** looking at the position on the page, which a Word file made from a web page doesn't have.
+- **Why:** page numbers in one agreement were read as sections, which caused 8 false alarms.
+
+## 58. Several prices, and shares sold in parts
+
+- **Picked:** if a sentence prices several series and one price is right, the others are not errors. Share counts that add up to the term sheet's number count as a match.
+- **Rejected:** always comparing every number with the term sheet.
+- **Why:** both are normal in startup rounds, and DealLint reported correct terms as wrong.
+- **Limit:** if a wrong price stands next to the right one for another series, DealLint doesn't notice.

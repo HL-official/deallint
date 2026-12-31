@@ -3,14 +3,14 @@ import re
 
 from docx.table import Table
 
-from deallint.numbering import EXHIBIT, PURCHASERS, main_end, read_numbers
+from deallint.numbering import EXHIBIT, PURCHASERS, SIGNING, main_end, read_numbers
 from deallint.revisions import accepted_text, is_removed_row
 
 # A sentence ends at . ? or ! before a capital letter, but not after these abbreviations.
 SENTENCE_END = re.compile(r"(?<!\bInc)(?<!\bL\.P)(?<!\bCorp)(?<!\bLtd)(?<!\bNo)[.?!]\s+(?=[A-Z\u201c\"])")
 
 SCHEDULE = "Schedule of Purchasers"  # the section name for lines in that exhibit
-OPENING = re.compile(r"\(\s*this\s+[\u201c\"]\s*Agreement")  # "This Purchase Agreement (this "Agreement") is made ..."
+OPENING = re.compile(r"\(\s*this\s+[\u201c\"]\s*Agreement|^\s*THIS\b.{0,100}\bAGREEMENT\b.{0,30}\bis\s+made\b")  # "This Purchase Agreement (this "Agreement") is made ..."
 
 
 def paragraphs_with_sections(document):
@@ -24,6 +24,14 @@ def paragraphs_with_sections(document):
             section = "Introduction"  # and not the last section in the table of contents
         section = numbered.get(index, section)
         yield index, section, text
+
+
+def before_signatures(paragraphs):
+    """Leave out the signature page, which has no terms, only names and lines to fill in."""
+    for paragraph in paragraphs:
+        if SIGNING.search(paragraph[2]):
+            return
+        yield paragraph
 
 
 def document_lines(document):

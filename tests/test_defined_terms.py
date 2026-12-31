@@ -151,8 +151,29 @@ class DefinedTermsTest(unittest.TestCase):
         self.assertEqual(undefined("the costs (\u201cLosses\u201d) are paid.", "If a Loss occurs, it pays."), [])
 
     def test_leaves_out_exhibits(self):
-        contract = ['"Board" means the board.', "Exhibit A", "IN WITNESS WHEREOF, the parties signed."]
-        self.assertEqual(undefined(*contract, "It pays any Key Employee.", "Exhibit A", "It pays any Senior Holder."), ["Key Employee"])
+        contract = ['"Board" means the board.', "Exhibit A", "It pays any Key Employee.", "IN WITNESS WHEREOF, the parties signed."]
+        self.assertEqual(undefined(*contract, "If Purchaser is an Individual:", "Exhibit A", "It pays any Senior Holder."), ["Key Employee"])
+
+    def test_finds_terms_without_an_article(self):
+        board = '"Board" means the board.'
+        self.assertEqual(undefined(board, "It buys the Purchaser\u2019s Pro Rata Share of them."), ["Pro Rata Share"])
+        self.assertEqual(undefined(board, "It allows disposal of Hazardous Materials.", "It stores no Hazardous Materials."), ["Hazardous Materials"] * 2)
+        self.assertEqual(undefined(board, "It is within the meaning of the DPA."), ["DPA"])
+        self.assertEqual(undefined(board, "It files this with the SEC under the Investors\u2019 Rights Agreement (the \u201cIRA\u201d)."), [])
+        self.assertEqual(undefined(board, "3.1 Purchaser\u2019s Trading Activity."), [])
+
+    def test_a_date_does_not_explain_a_term(self):
+        text = "It is dated as of the date of the Initial Closing, in the form of Exhibit D."
+        self.assertEqual(undefined('"Board" means the board.', text), ["Initial Closing"])
+
+    def test_reads_a_defined_term_to_its_end(self):
+        definition = "Each is a \u201cSeries Seed Failure to Invest\u201d for this Agreement."
+        self.assertEqual(undefined(definition, "This applies before any Series Seed Failure to Invest."), [])
+        self.assertEqual(undefined(definition, "This applies before any Series Seed Failure."), ["Series Seed Failure"])
+
+    def test_reads_unusual_quote_marks(self):
+        self.assertEqual(undefined("It is dated June 30 (the \u201cBalance Sheet Date \u201c).", "Since the Balance Sheet Date, nothing changed."), [])
+        self.assertEqual(undefined("(the \u201cCertificate of Series \u201cA\u201d Stock\u201d)", "It files the Certificate of Series \u201cA\u201d Stock."), [])
 
     def test_accepts_stray_spaces_inside_the_quotes(self):
         self.assertEqual(undefined("the terms (\u201c Personal Information \u201d) apply.", "It protects all Personal Information."), [])
