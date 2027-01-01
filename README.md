@@ -7,6 +7,12 @@ DealLint checks a stock purchase agreement against its term sheet, inside Micros
   <img src="docs/images/terms.png" width="340" alt="The list of all six deal terms, with the two that differ from the term sheet corrected">
 </p>
 
+## Why I built it
+
+At BotPro, I built a RAG-based contract review system that compared NDAs and MSAs with our company's own versions. I wanted to build something similar for a standard startup deal, where the stock purchase agreement has to match the term sheet.
+
+I was also exploring on-premise AI for compliance-heavy industries, and legal work seemed like the right place to start. Companies like [Vesence](https://www.ycombinator.com/companies/vesence) review legal documents inside Word. DealLint is my smaller take on that idea, built from scratch to run entirely on one laptop.
+
 ## What it checks
 
 **Against the term sheet:** company, investor, price per share, number of shares, closing date and board seats.
